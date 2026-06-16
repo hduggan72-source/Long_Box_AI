@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Long Box AI">
+<title>Long Box AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #080808;
+    --surface:  #111111;
+    --border:   #1e1e1e;
+    --border2:  #2a2a2a;
+    --text:     #f0f0f0;
+    --muted:    #666;
+    --dim:      #333;
+    --green:    #39e07a;
+    --red:      #ff3d00;
+    --gold:     #ffc940;
+    --orange:   #ff8c00;
+    --comics-accent: #ff3d00;
+    --toys-accent:   #ff8c00;
+    --accent:   var(--comics-accent);
+    --r:        12px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  /* ── Header ── */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,8,8,0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .header-title { flex: 1; }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px; letter-spacing: 3px;
+    color: var(--text); line-height: 1;
+  }
+  .logo span { color: var(--accent); transition: color 0.3s; }
+  .sub {
+    font-size: 9px; letter-spacing: 3px; color: var(--muted);
+    text-transform: uppercase; margin-top: 2px;
+  }
+
+  /* ── Mode toggle ── */
+  .mode-toggle {
+    display: flex; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 3px; gap: 3px; flex-shrink: 0;
+  }
+  .mode-btn {
+    padding: 6px 12px; border-radius: 7px; border: none;
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; color: var(--muted);
+    background: transparent; white-space: nowrap;
+  }
+  .mode-btn.active { color: #000; }
+  .mode-btn.comics.active { background: var(--comics-accent); }
+  .mode-btn.toys.active   { background: var(--toys-accent); }
+
+  /* ── Body ── */
+  .body { padding: 16px; padding-bottom: calc(80px + var(--safe-bottom)); max-width: 640px; margin: 0 auto; }
+
+  /* ── Stats bar ── */
+  .stats {
+    display: flex; gap: 0; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--r);
+    margin-bottom: 14px; overflow: hidden;
+  }
+  .stat {
+    flex: 1; padding: 11px 12px;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-label { font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 2px; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--text); }
+  .stat-value.hi { color: var(--green); }
+
+  /* ── Drop zone ── */
+  .drop-zone {
+    border: 2px dashed var(--border2); border-radius: var(--r);
+    padding: 36px 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s; margin-bottom: 14px; position: relative;
+  }
+  .drop-zone.drag { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .drop-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .drop-icon { font-size: 32px; margin-bottom: 8px; }
+  .drop-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; color: #ccc; margin-bottom: 4px; }
+  .drop-hint { font-size: 12px; color: var(--muted); }
+
+  /* ── Processing spinner ── */
+  .processing-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 14px 16px;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 10px;
+  }
+  .spinner {
+    width: 20px; height: 20px; border: 2px solid var(--border2);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.7s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .processing-label { font-size: 13px; color: var(--muted); }
+  .processing-file  { font-size: 11px; color: var(--dim); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+  /* ── Item card ── */
+  .item-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r); margin-bottom: 10px; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .item-card.key-comic  { border-color: var(--gold); box-shadow: 0 0 20px rgba(255,201,64,0.1); }
+  .item-card.rare-toy   { border-color: var(--orange); box-shadow: 0 0 20px rgba(255,140,0,0.1); }
+  .item-card.error-card { border-color: #442222; }
+
+  .card-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; cursor: pointer; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card-thumb {
+    width: 48px; height: 66px; object-fit: cover;
+    border-radius: 6px; flex-shrink: 0; background: var(--border);
+  }
+  .card-thumb-placeholder {
+    width: 48px; height: 66px; border-radius: 6px; flex-shrink: 0;
+    background: var(--border); display: flex; align-items: center;
+    justify-content: center; font-size: 20px; color: var(--dim);
+  }
+  .card-info { flex: 1; min-width: 0; }
+  .card-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 16px;
+    letter-spacing: 0.5px; color: var(--text); line-height: 1.2;
+  }
+  .badge {
+    font-size: 9px; font-weight: 700; padding: 2px 6px;
+    border-radius: 4px; letter-spacing: 1px; flex-shrink: 0;
+  }
+  .badge-key  { background: var(--gold); color: #000; }
+  .badge-rare { background: var(--orange); color: #000; }
+  .badge-box  { background: rgba(57,224,122,0.15); color: var(--green); border: 1px solid rgba(57,224,122,0.3); }
+  .badge-err  { background: #331111; color: #ff6666; }
+  .card-meta { display: flex; gap: 10px; margin-top: 3px; font-size: 12px; flex-wrap: wrap; align-items: center; }
+  .meta-pub   { color: var(--muted); }
+  .meta-year  { color: var(--dim); }
+  .meta-cond  { font-weight: 600; }
+  .meta-price { color: var(--green); margin-left: auto; white-space: nowrap; }
+  .chevron    { color: var(--dim); font-size: 12px; transition: transform 0.2s; flex-shrink: 0; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ── Card editor ── */
+  .card-editor { padding: 0 14px 14px; border-top: 1px solid var(--border); }
+  .editor-grid { padding-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .field-full { grid-column: span 2; }
+
+  .field-label {
+    font-size: 9px; letter-spacing: 2px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 5px; display: block;
+  }
+  .field-input, .field-select, .field-textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border2);
+    color: var(--text); padding: 8px 10px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; line-height: 1.4;
+    -webkit-appearance: none; appearance: none;
+    transition: border-color 0.15s;
+  }
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .field-textarea { resize: vertical; min-height: 70px; }
+  .field-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; cursor: pointer; }
+  .char-count { font-size: 10px; color: var(--muted); text-align: right; margin-top: 3px; }
+  .char-count.over { color: #ff4444; }
+
+  /* ── Toggle buttons ── */
+  .toggle-group { display: flex; gap: 6px; }
+  .toggle-btn {
+    flex: 1; padding: 7px 6px; border-radius: 8px; border: 1px solid var(--border2);
+    background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif;
+    font-size: 12px; cursor: pointer; transition: all 0.15s; text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .toggle-btn.on-gold   { border-color: var(--gold); background: rgba(255,201,64,0.12); color: var(--gold); }
+  .toggle-btn.on-green  { border-color: var(--green); background: rgba(57,224,122,0.1); color: var(--green); }
+  .toggle-btn.on-orange { border-color: var(--orange); background: rgba(255,140,0,0.12); color: var(--orange); }
+  .toggle-btn.off { border-color: var(--border); color: var(--dim); }
+
+  .remove-btn {
+    margin-top: 12px; background: transparent; border: 1px solid #2a1111;
+    color: #774444; padding: 7px 14px; border-radius: 8px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 12px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 56px 20px; color: var(--dim); }
+  .empty-icon  { font-size: 52px; margin-bottom: 14px; }
+  .empty-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; margin-bottom: 6px; color: var(--border2); }
+  .empty-hint  { font-size: 13px; }
+
+  /* ── Export bar ── */
+  .export-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(8,8,8,0.95); backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px calc(10px + var(--safe-bottom));
+    display: flex; gap: 8px; z-index: 100;
+  }
+  .export-btn {
+    flex: 1; padding: 11px 6px; border-radius: 10px;
+    border: 1px solid var(--border2); background: var(--surface);
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .export-btn .exp-icon { font-size: 16px; display: block; margin-bottom: 3px; }
+  .export-btn:active { transform: scale(0.97); }
+  .export-btn.done { border-color: var(--green); color: var(--green); background: rgba(57,224,122,0.08); }
+  .export-btn:disabled { opacity: 0.35; cursor: default; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    background: var(--surface); border: 1px solid var(--border2);
+    color: var(--text); padding: 10px 18px; border-radius: 20px;
+    font-size: 13px; z-index: 200; pointer-events: none;
+    animation: fadeInOut 2.5s ease forwards;
+    white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  @keyframes fadeInOut {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+    15%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+    75%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">
+    <div class="logo" id="logo">LONG <span>BOX</span> AI</div>
+    <div class="sub" id="sub">Comic Inventory System</div>
+  </div>
+  <div class="mode-toggle">
+    <button class="mode-btn comics active" onclick="setMode('comics')">📚 Comics</button>
+    <button class="mode-btn toys"          onclick="setMode('toys')">🤖 Toys</button>
+  </div>
+</div>
+
+<div class="body">
+  <div class="stats" id="stats" style="display:none">
+    <div class="stat">
+      <div class="stat-label" id="stat-count-label">Comics</div>
+      <div class="stat-value" id="stat-count">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label" id="stat-key-label">Key Issues</div>
+      <div class="stat-value" id="stat-key">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Est. Low</div>
+      <div class="stat-value" id="stat-low">$0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Est. High</div>
+      <div class="stat-value hi" id="stat-high">$0</div>
+    </div>
+  </div>
+
+  <div class="drop-zone" id="drop-zone">
+    <input type="file" accept="image/*" multiple id="file-input">
+    <div class="drop-icon">📸</div>
+    <div class="drop-title" id="drop-title">Drop comic photos here</div>
+    <div class="drop-hint">Tap to choose from camera or photos</div>
+  </div>
+
+  <div id="processing-list"></div>
+  <div id="item-list"></div>
+
+  <div class="empty" id="empty-state">
+    <div class="empty-icon" id="empty-icon">🗃️</div>
+    <div class="empty-title" id="empty-title">INVENTORY EMPTY</div>
+    <div class="empty-hint" id="empty-hint">Drop comic photos above to get started</div>
+  </div>
+</div>
+
+<div class="export-bar" id="export-bar" style="display:none">
+  <button class="export-btn" id="exp-csv"     onclick="doExport('csv')"     disabled><span class="exp-icon">📊</span>CSV</button>
+  <button class="export-btn" id="exp-ebay"    onclick="doExport('ebay')"    disabled><span class="exp-icon">🛒</span>eBay</button>
+  <button class="export-btn" id="exp-shopify" onclick="doExport('shopify')" disabled><span class="exp-icon">🏪</span>Shopify</button>
+</div>
+
+<script>
+// ── Config ───────────────────────────────────────────────────
+const API_KEY = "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";
+
+const COMIC_CONDITIONS = ["MT 9.8","NM 9.4","VF/NM 9.0","VF 8.0","FN 6.0","VG 4.0","GD 2.0","FR 1.0"];
+const TOY_CONDITIONS   = ["Mint in Box","Near Mint","Excellent","Very Good","Good","Fair","Poor"];
+
+const COND_COLORS = {
+  "MT 9.8":"#39e07a","NM 9.4":"#6ee89a","VF/NM 9.0":"#9df0b9",
+  "VF 8.0":"#ffc940","FN 6.0":"#ffaa22","VG 4.0":"#ff7744",
+  "GD 2.0":"#ff4444","FR 1.0":"#cc2222",
+  "Mint in Box":"#39e07a","Near Mint":"#6ee89a","Excellent":"#9df0b9",
+  "Very Good":"#ffc940","Good":"#ffaa22","Fair":"#ff7744","Poor":"#ff4444",
+};
+
+// ── State ─────────────────────────────────────────────────────
+let mode  = "comics";
+let items = { comics: [], toys: [] };
+let processing = [];
+
+// ── Mode switch ───────────────────────────────────────────────
+function setMode(m) {
+  mode = m;
+  document.documentElement.style.setProperty('--accent', m === 'comics' ? 'var(--comics-accent)' : 'var(--toys-accent)');
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.classList.contains(m)));
+  document.getElementById('logo').innerHTML = m === 'comics' ? 'LONG <span>BOX</span> AI' : 'TOY <span>CHEST</span> AI';
+  document.getElementById('sub').textContent = m === 'comics' ? 'Comic Inventory System' : 'Retro Toy Inventory System';
+  document.getElementById('drop-title').textContent = m === 'comics' ? 'Drop comic photos here' : 'Drop toy photos here';
+  document.getElementById('empty-icon').textContent  = m === 'comics' ? '🗃️' : '🧸';
+  document.getElementById('empty-title').textContent = m === 'comics' ? 'INVENTORY EMPTY' : 'NO TOYS YET';
+  document.getElementById('empty-hint').textContent  = m === 'comics' ? 'Drop comic photos above to get started' : 'Drop toy photos above to get started';
+  document.getElementById('stat-count-label').textContent = m === 'comics' ? 'Comics' : 'Items';
+  document.getElementById('stat-key-label').textContent   = m === 'comics' ? 'Key Issues' : 'Rare / HTF';
+  render();
+}
+
+// ── Drop zone ─────────────────────────────────────────────────
+const dz = document.getElementById('drop-zone');
+const fi = document.getElementById('file-input');
+
+dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag');
+  const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'));
+  if (files.length) handleFiles(files);
+});
+fi.addEventListener('change', e => {
+  const files = [...e.target.files];
+  if (files.length) handleFiles(files);
+  fi.value = '';
+});
+
+// ── File handling ─────────────────────────────────────────────
+async function handleFiles(files) {
+  const currentMode = mode;
+  for (const file of files) {
+    const id = Date.now() + Math.random();
+    const imageUrl = URL.createObjectURL(file);
+    processing.push({ id, name: file.name });
+    renderProcessing();
+
+    try {
+      const b64 = await fileToBase64(file);
+      const data = await analyzeItem(b64, file.type || 'image/jpeg', currentMode);
+      items[currentMode].push({ ...data, _id: id, _mode: currentMode, _imageUrl: imageUrl });
+    } catch(err) {
+      const msg = err.message || 'Unknown error';
+      const fallback = currentMode === 'comics'
+        ? { title:'⚠️ Analysis Failed', issue:'', publisher:'', year:'', condition:'VG 4.0', key_issue:false, key_notes:'', cover_description: msg, ebay_title: file.name, suggested_price_low:0, suggested_price_high:0, condition_notes: msg }
+        : { title:'⚠️ Analysis Failed', brand:'', era:'', line:'', condition:'Good', has_box:false, has_accessories:false, accessories_notes:'', rare:false, rare_notes:'', item_description: msg, ebay_title: file.name, suggested_price_low:0, suggested_price_high:0, condition_notes: msg };
+      items[currentMode].push({ ...fallback, _id: id, _mode: currentMode, _imageUrl: imageUrl, _error: true });
+    }
+
+    processing = processing.filter(p => p.id !== id);
+    renderProcessing();
+    render();
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload  = () => res(r.result.split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+// ── Claude API ────────────────────────────────────────────────
+async function analyzeItem(b64, mediaType, m) {
+  const comicPrompt = `You are a comic book expert and CGC-style grader. Analyze this image.
+Return ONLY valid JSON — no markdown fences, no explanation, just the raw JSON object:
+{"title":"series title","issue":"issue number e.g. #300","publisher":"publisher name","year":"year or null","condition":"one of: MT 9.8, NM 9.4, VF/NM 9.0, VF 8.0, FN 6.0, VG 4.0, GD 2.0, FR 1.0","key_issue":true or false,"key_notes":"significance or null","cover_description":"1-2 sentence cover description","suggested_price_low":number,"suggested_price_high":number,"ebay_title":"eBay title under 80 chars","condition_notes":"spine/staple/color observations"}`;
+
+  const toyPrompt = `You are a vintage toy expert and appraiser. Analyze this image.
+Return ONLY valid JSON — no markdown fences, no explanation, just the raw JSON object:
+{"title":"item name","brand":"manufacturer","era":"decade e.g. 1980s","line":"toy line or null","condition":"one of: Mint in Box, Near Mint, Excellent, Very Good, Good, Fair, Poor","has_box":true or false,"has_accessories":true or false,"accessories_notes":"what's present or null","rare":true or false,"rare_notes":"rarity info or null","item_description":"1-2 sentence description","suggested_price_low":number,"suggested_price_high":number,"ebay_title":"eBay title under 80 chars","condition_notes":"paint/joints/decals observations"}`;
+
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1024,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: b64 } },
+          { type: 'text', text: m === 'comics' ? comicPrompt : toyPrompt }
+        ]
+      }]
+    })
+  });
+
+  const json = await resp.json();
+
+  if (!resp.ok) {
+    throw new Error(`API ${resp.status}: ${json?.error?.message || JSON.stringify(json)}`);
+  }
+  if (json.type === 'error') {
+    throw new Error(`API error: ${json.error?.message || JSON.stringify(json.error)}`);
+  }
+
+  const text = (json.content || []).find(b => b.type === 'text')?.text || '';
+  if (!text) throw new Error(`Empty response. Full payload: ${JSON.stringify(json).slice(0,300)}`);
+
+  // Strip any accidental markdown fences
+  const clean = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
+
+  try {
+    return JSON.parse(clean);
+  } catch(e) {
+    throw new Error(`JSON parse failed. Claude said: "${clean.slice(0, 300)}"`);
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────
+function render() {
+  const list = items[mode];
+  const empty = document.getElementById('empty-state');
+  const stats = document.getElementById('stats');
+  const expBar = document.getElementById('export-bar');
+
+  empty.style.display  = list.length === 0 && processing.filter(p => true).length === 0 ? 'block' : 'none';
+  stats.style.display  = list.length > 0 ? 'flex' : 'none';
+  expBar.style.display = list.length > 0 ? 'flex' : 'none';
+
+  // Stats
+  if (list.length > 0) {
+    const keyCount = list.filter(i => mode === 'comics' ? i.key_issue : i.rare).length;
+    const lo = list.reduce((s,i) => s + (+i.suggested_price_low||0), 0);
+    const hi = list.reduce((s,i) => s + (+i.suggested_price_high||0), 0);
+    document.getElementById('stat-count').textContent = list.length;
+    document.getElementById('stat-key').textContent   = keyCount;
+    document.getElementById('stat-low').textContent   = '$' + lo.toLocaleString();
+    document.getElementById('stat-high').textContent  = '$' + hi.toLocaleString();
+  }
+
+  // Export buttons
+  const hasItems = list.length > 0;
+  ['exp-csv','exp-ebay','exp-shopify'].forEach(id => {
+    document.getElementById(id).disabled = !hasItems;
+  });
+
+  // Item cards
+  const container = document.getElementById('item-list');
+  container.innerHTML = '';
+  list.forEach((item, i) => {
+    container.appendChild(buildCard(item, i));
+  });
+}
+
+function renderProcessing() {
+  const container = document.getElementById('processing-list');
+  container.innerHTML = '';
+  processing.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'processing-card';
+    div.innerHTML = `<div class="spinner"></div><div><div class="processing-label">Analyzing with Claude…</div><div class="processing-file">${p.name}</div></div>`;
+    container.appendChild(div);
+  });
+  // Show/hide empty state
+  const list = items[mode];
+  document.getElementById('empty-state').style.display = (list.length === 0 && processing.length === 0) ? 'block' : 'none';
+}
+
+// ── Card builder ──────────────────────────────────────────────
+const openCards = new Set();
+
+function buildCard(item, index) {
+  const isComic = item._mode === 'comics';
+  const isKey   = isComic ? item.key_issue : item.rare;
+  const condCol = COND_COLORS[item.condition] || '#888';
+  const isOpen  = openCards.has(item._id);
+
+  const card = document.createElement('div');
+  card.className = 'item-card' + (item._error ? ' error-card' : isComic && isKey ? ' key-comic' : !isComic && isKey ? ' rare-toy' : '');
+  card.id = 'card-' + item._id;
+
+  // Badge HTML
+  let badges = '';
+  if (item._error) badges += `<span class="badge badge-err">ERROR</span>`;
+  else if (isKey)  badges += isComic ? `<span class="badge badge-key">KEY</span>` : `<span class="badge badge-rare">RARE</span>`;
+  if (!isComic && item.has_box) badges += `<span class="badge badge-box">W/BOX</span>`;
+
+  const thumbHtml = item._imageUrl
+    ? `<img class="card-thumb" src="${item._imageUrl}" alt="">`
+    : `<div class="card-thumb-placeholder">${isComic ? '📚' : '🤖'}</div>`;
+
+  const subtitle = isComic
+    ? `${item.publisher || ''}${item.year ? ` · ${item.year}` : ''}`
+    : `${item.brand || ''}${item.era ? ` · ${item.era}` : ''}`;
+
+  card.innerHTML = `
+    <div class="card-header" onclick="toggleCard('${item._id}')">
+      ${thumbHtml}
+      <div class="card-info">
+        <div class="card-title-row">
+          <span class="card-title">${item.title || 'Unknown'}</span>
+          ${isComic ? `<span style="color:var(--muted);font-size:13px">${item.issue || ''}</span>` : ''}
+          ${badges}
+        </div>
+        <div class="card-meta">
+          <span class="meta-pub">${subtitle}</span>
+          <span class="meta-cond" style="color:${condCol}">${item.condition}</span>
+          <span class="meta-price">$${item.suggested_price_low}–$${item.suggested_price_high}</span>
+        </div>
+      </div>
+      <span class="chevron ${isOpen ? 'open' : ''}">▼</span>
+    </div>
+    ${isOpen ? buildEditor(item, index) : ''}
+  `;
+  return card;
+}
+
+function buildEditor(item, index) {
+  const isComic = item._mode === 'comics';
+  const conditions = isComic ? COMIC_CONDITIONS : TOY_CONDITIONS;
+
+  if (isComic) {
+    return `<div class="card-editor">
+      <div class="editor-grid">
+        <div><label class="field-label">Title</label><input class="field-input" value="${esc(item.title)}" oninput="updateField('${item._id}','title',this.value)"></div>
+        <div><label class="field-label">Issue</label><input class="field-input" value="${esc(item.issue)}" oninput="updateField('${item._id}','issue',this.value)"></div>
+        <div><label class="field-label">Publisher</label><input class="field-input" value="${esc(item.publisher)}" oninput="updateField('${item._id}','publisher',this.value)"></div>
+        <div><label class="field-label">Year</label><input class="field-input" value="${esc(item.year)}" oninput="updateField('${item._id}','year',this.value)"></div>
+        <div><label class="field-label">Condition</label><select class="field-select" onchange="updateField('${item._id}','condition',this.value)">${conditions.map(c=>`<option ${c===item.condition?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div><label class="field-label">Key Issue</label>
+          <div class="toggle-group">
+            <button class="toggle-btn ${item.key_issue?'on-gold':''}" onclick="updateField('${item._id}','key_issue',true);rerender('${item._id}')">⭐ Key</button>
+            <button class="toggle-btn ${!item.key_issue?'off':''}" onclick="updateField('${item._id}','key_issue',false);rerender('${item._id}')">Standard</button>
+          </div>
+        </div>
+        <div class="field-full"><label class="field-label">Key Notes</label><input class="field-input" value="${esc(item.key_notes)}" oninput="updateField('${item._id}','key_notes',this.value)"></div>
+        <div><label class="field-label">Price Low ($)</label><input class="field-input" type="number" value="${item.suggested_price_low}" oninput="updateField('${item._id}','suggested_price_low',+this.value)"></div>
+        <div><label class="field-label">Price High ($)</label><input class="field-input" type="number" value="${item.suggested_price_high}" oninput="updateField('${item._id}','suggested_price_high',+this.value)"></div>
+        <div class="field-full">
+          <label class="field-label">eBay Title</label>
+          <input class="field-input" id="ebay-input-${item._id}" value="${esc(item.ebay_title)}" oninput="updateField('${item._id}','ebay_title',this.value);updateCharCount('${item._id}')">
+          <div class="char-count ${(item.ebay_title||'').length>80?'over':''}" id="cc-${item._id}">${(item.ebay_title||'').length}/80</div>
+        </div>
+        <div class="field-full"><label class="field-label">Cover Description</label><textarea class="field-textarea" oninput="updateField('${item._id}','cover_description',this.value)">${esc(item.cover_description)}</textarea></div>
+        <div class="field-full"><label class="field-label">Condition Notes</label><textarea class="field-textarea" oninput="updateField('${item._id}','condition_notes',this.value)">${esc(item.condition_notes)}</textarea></div>
+      </div>
+      <button class="remove-btn" onclick="removeItem('${item._id}')">Remove from inventory</button>
+    </div>`;
+  } else {
+    return `<div class="card-editor">
+      <div class="editor-grid">
+        <div><label class="field-label">Item Name</label><input class="field-input" value="${esc(item.title)}" oninput="updateField('${item._id}','title',this.value)"></div>
+        <div><label class="field-label">Brand</label><input class="field-input" value="${esc(item.brand)}" oninput="updateField('${item._id}','brand',this.value)"></div>
+        <div><label class="field-label">Era / Decade</label><input class="field-input" value="${esc(item.era)}" oninput="updateField('${item._id}','era',this.value)"></div>
+        <div><label class="field-label">Toy Line</label><input class="field-input" value="${esc(item.line)}" oninput="updateField('${item._id}','line',this.value)"></div>
+        <div><label class="field-label">Condition</label><select class="field-select" onchange="updateField('${item._id}','condition',this.value)">${conditions.map(c=>`<option ${c===item.condition?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div><label class="field-label">Rare / HTF</label>
+          <div class="toggle-group">
+            <button class="toggle-btn ${item.rare?'on-orange':''}" onclick="updateField('${item._id}','rare',true);rerender('${item._id}')">🔥 Rare</button>
+            <button class="toggle-btn ${!item.rare?'off':''}" onclick="updateField('${item._id}','rare',false);rerender('${item._id}')">Common</button>
+          </div>
+        </div>
+        <div><label class="field-label">Box Included</label>
+          <div class="toggle-group">
+            <button class="toggle-btn ${item.has_box?'on-green':''}" onclick="updateField('${item._id}','has_box',true);rerender('${item._id}')">📦 Yes</button>
+            <button class="toggle-btn ${!item.has_box?'off':''}" onclick="updateField('${item._id}','has_box',false);rerender('${item._id}')">No Box</button>
+          </div>
+        </div>
+        <div><label class="field-label">Accessories</label>
+          <div class="toggle-group">
+            <button class="toggle-btn ${item.has_accessories?'on-green':''}" onclick="updateField('${item._id}','has_accessories',true);rerender('${item._id}')">✅ Complete</button>
+            <button class="toggle-btn ${!item.has_accessories?'off':''}" onclick="updateField('${item._id}','has_accessories',false);rerender('${item._id}')">Incomplete</button>
+          </div>
+        </div>
+        <div class="field-full"><label class="field-label">Accessories Notes</label><input class="field-input" value="${esc(item.accessories_notes)}" oninput="updateField('${item._id}','accessories_notes',this.value)"></div>
+        <div class="field-full"><label class="field-label">Rarity Notes</label><input class="field-input" value="${esc(item.rare_notes)}" oninput="updateField('${item._id}','rare_notes',this.value)"></div>
+        <div><label class="field-label">Price Low ($)</label><input class="field-input" type="number" value="${item.suggested_price_low}" oninput="updateField('${item._id}','suggested_price_low',+this.value)"></div>
+        <div><label class="field-label">Price High ($)</label><input class="field-input" type="number" value="${item.suggested_price_high}" oninput="updateField('${item._id}','suggested_price_high',+this.value)"></div>
+        <div class="field-full">
+          <label class="field-label">eBay Title</label>
+          <input class="field-input" id="ebay-input-${item._id}" value="${esc(item.ebay_title)}" oninput="updateField('${item._id}','ebay_title',this.value);updateCharCount('${item._id}')">
+          <div class="char-count ${(item.ebay_title||'').length>80?'over':''}" id="cc-${item._id}">${(item.ebay_title||'').length}/80</div>
+        </div>
+        <div class="field-full"><label class="field-label">Description</label><textarea class="field-textarea" oninput="updateField('${item._id}','item_description',this.value)">${esc(item.item_description)}</textarea></div>
+        <div class="field-full"><label class="field-label">Condition Notes</label><textarea class="field-textarea" oninput="updateField('${item._id}','condition_notes',this.value)">${esc(item.condition_notes)}</textarea></div>
+      </div>
+      <button class="remove-btn" onclick="removeItem('${item._id}')">Remove from inventory</button>
+    </div>`;
+  }
+}
+
+// ── Card interactions ─────────────────────────────────────────
+function toggleCard(id) {
+  if (openCards.has(id)) openCards.delete(id);
+  else openCards.add(id);
+  render();
+}
+
+function updateField(id, field, value) {
+  for (const m of Object.keys(items)) {
+    const item = items[m].find(i => i._id == id);
+    if (item) { item[field] = value; updateStats(); return; }
+  }
+}
+
+function rerender(id) {
+  for (const m of Object.keys(items)) {
+    const idx = items[m].findIndex(i => i._id == id);
+    if (idx !== -1) { render(); return; }
+  }
+}
+
+function updateStats() {
+  const list = items[mode];
+  if (!list.length) return;
+  const lo = list.reduce((s,i)=>s+(+i.suggested_price_low||0),0);
+  const hi = list.reduce((s,i)=>s+(+i.suggested_price_high||0),0);
+  const keyCount = list.filter(i => mode==='comics' ? i.key_issue : i.rare).length;
+  document.getElementById('stat-count').textContent = list.length;
+  document.getElementById('stat-key').textContent   = keyCount;
+  document.getElementById('stat-low').textContent   = '$'+lo.toLocaleString();
+  document.getElementById('stat-high').textContent  = '$'+hi.toLocaleString();
+}
+
+function updateCharCount(id) {
+  const input = document.getElementById('ebay-input-' + id);
+  const cc    = document.getElementById('cc-' + id);
+  if (!input || !cc) return;
+  const len = input.value.length;
+  cc.textContent = len + '/80';
+  cc.classList.toggle('over', len > 80);
+}
+
+function removeItem(id) {
+  for (const m of Object.keys(items)) {
+    items[m] = items[m].filter(i => i._id != id);
+  }
+  openCards.delete(id);
+  render();
+}
+
+function esc(v) {
+  return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Exports ───────────────────────────────────────────────────
+function q(v) { return '"' + String(v||'').replace(/"/g,'""') + '"'; }
+
+function toCSV(list, m) {
+  if (m === 'comics') {
+    const h = ['Title','Issue','Publisher','Year','Condition','Key Issue','Key Notes','Price Low','Price High','Cover Description','eBay Title','Condition Notes'];
+    const rows = list.map(i => [i.title,i.issue,i.publisher,i.year||'',i.condition,i.key_issue?'Yes':'No',i.key_notes||'',i.suggested_price_low,i.suggested_price_high,i.cover_description,i.ebay_title,i.condition_notes].map(q).join(','));
+    return [h.join(','), ...rows].join('\n');
+  } else {
+    const h = ['Title','Brand','Era','Line','Condition','Has Box','Has Accessories','Accessories','Rare','Rare Notes','Price Low','Price High','Description','eBay Title','Condition Notes'];
+    const rows = list.map(i => [i.title,i.brand,i.era||'',i.line||'',i.condition,i.has_box?'Yes':'No',i.has_accessories?'Yes':'No',i.accessories_notes||'',i.rare?'Yes':'No',i.rare_notes||'',i.suggested_price_low,i.suggested_price_high,i.item_description,i.ebay_title,i.condition_notes].map(q).join(','));
+    return [h.join(','), ...rows].join('\n');
+  }
+}
+
+function toEbay(list, m) {
+  const h = ['*Title','*Category','*Condition','*Price','*Quantity','Description','Brand','Era/Year','Grade/Condition'];
+  const cat = m === 'comics' ? '259104' : '220';
+  const condMap = {
+    'MT 9.8':'3000','NM 9.4':'3000','VF/NM 9.0':'3000','VF 8.0':'3000','FN 6.0':'4000','VG 4.0':'5000','GD 2.0':'6000','FR 1.0':'7000',
+    'Mint in Box':'1000','Near Mint':'3000','Excellent':'3000','Very Good':'4000','Good':'5000','Fair':'6000','Poor':'7000'
+  };
+  const rows = list.map(i => {
+    const brand = m === 'comics' ? i.publisher : i.brand;
+    const era   = m === 'comics' ? i.year||'' : i.era||'';
+    const desc  = m === 'comics'
+      ? `${i.title} ${i.issue}. ${i.cover_description} ${i.key_notes?'Key issue: '+i.key_notes+'.':''} Condition: ${i.condition}. ${i.condition_notes}`
+      : `${i.title} by ${i.brand}. ${i.item_description} Box: ${i.has_box?'Yes':'No'}. ${i.rare_notes||''} Condition: ${i.condition}. ${i.condition_notes}`;
+    return [i.ebay_title, cat, condMap[i.condition]||'3000', i.suggested_price_high, '1', desc, brand, era, i.condition].map(q).join(',');
+  });
+  return [h.join(','), ...rows].join('\n');
+}
+
+function toShopify(list, m) {
+  const h = ['Handle','Title','Body (HTML)','Vendor','Type','Tags','Published','Option1 Name','Option1 Value','Variant Price','Variant Compare At Price'];
+  const type = m === 'comics' ? 'Comic Book' : 'Vintage Toy';
+  const rows = list.map(i => {
+    const vendor = m === 'comics' ? i.publisher : i.brand;
+    const isKey  = m === 'comics' ? i.key_issue : i.rare;
+    const keyTag = m === 'comics' ? 'key-issue' : 'rare';
+    const eraTag = m === 'comics' ? (i.year?`year:${i.year}`:null) : (i.era?`era:${i.era}`:null);
+    const tags   = [`vendor:${vendor}`,`condition:${i.condition}`,isKey?keyTag:null,eraTag].filter(Boolean).join(', ');
+    const handle = (m==='comics'?`${i.title}-${i.issue}`:i.title).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    const desc   = m === 'comics'
+      ? `<p>${i.cover_description}</p>${i.key_notes?`<p><strong>Key Issue:</strong> ${i.key_notes}</p>`:''}<p><strong>Condition:</strong> ${i.condition} — ${i.condition_notes}</p>`
+      : `<p>${i.item_description}</p>${i.rare_notes?`<p><strong>Rarity:</strong> ${i.rare_notes}</p>`:''}<p><strong>Box:</strong> ${i.has_box?'Included':'Not included'}</p><p><strong>Condition:</strong> ${i.condition} — ${i.condition_notes}</p>`;
+    return [handle,i.ebay_title,desc,vendor,type,tags,'true','Condition',i.condition,i.suggested_price_high,i.suggested_price_low].map(q).join(',');
+  });
+  return [h.join(','), ...rows].join('\n');
+}
+
+function doExport(type) {
+  const list = items[mode];
+  if (!list.length) return;
+  const ts = new Date().toISOString().slice(0,10);
+  const prefix = mode === 'comics' ? 'comics' : 'toys';
+  let content, filename;
+  if (type === 'csv')     { content = toCSV(list,mode);     filename = `${prefix}-inventory-${ts}.csv`; }
+  if (type === 'ebay')    { content = toEbay(list,mode);    filename = `${prefix}-ebay-${ts}.csv`; }
+  if (type === 'shopify') { content = toShopify(list,mode); filename = `${prefix}-shopify-${ts}.csv`; }
+
+  const blob = new URL(window.location.href).protocol === 'file:'
+    ? new Blob([content], { type: 'text/csv' })
+    : new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+
+  const btn = document.getElementById('exp-' + type);
+  const prev = btn.innerHTML;
+  btn.classList.add('done');
+  btn.innerHTML = `<span class="exp-icon">✓</span>Done!`;
+  setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = prev; }, 2000);
+  showToast(`Downloaded ${filename}`);
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// ── Init ──────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
