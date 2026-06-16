@@ -511,15 +511,19 @@ function renderProcessing() {
 // ── Card builder ──────────────────────────────────────────────
 const openCards = new Set();
 
+// Sanitize _id (float) to safe string for DOM ids
+function safeId(id) { return String(id).replace('.', '_'); }
+
 function buildCard(item, index) {
   const isComic = item._mode === 'comics';
   const isKey   = isComic ? item.key_issue : item.rare;
   const condCol = COND_COLORS[item.condition] || '#888';
-  const isOpen  = openCards.has(item._id);
+  const sid     = safeId(item._id);
+  const isOpen  = openCards.has(sid);
 
   const card = document.createElement('div');
   card.className = 'item-card' + (item._error ? ' error-card' : isComic && isKey ? ' key-comic' : !isComic && isKey ? ' rare-toy' : '');
-  card.id = 'card-' + item._id;
+  card.id = 'card-' + sid;
 
   // Badge HTML
   let badges = '';
@@ -535,8 +539,13 @@ function buildCard(item, index) {
     ? `${item.publisher || ''}${item.year ? ` · ${item.year}` : ''}`
     : `${item.brand || ''}${item.era ? ` · ${item.era}` : ''}`;
 
+  // Always show error message inline so it's readable without expanding
+  const errorRow = item._error
+    ? `<div style="font-size:11px;color:#ff7766;margin-top:5px;word-break:break-word;line-height:1.4">${esc(item.cover_description || item.item_description || 'Unknown error')}</div>`
+    : '';
+
   card.innerHTML = `
-    <div class="card-header" onclick="toggleCard('${item._id}')">
+    <div class="card-header" id="hdr-${sid}">
       ${thumbHtml}
       <div class="card-info">
         <div class="card-title-row">
@@ -547,13 +556,27 @@ function buildCard(item, index) {
         <div class="card-meta">
           <span class="meta-pub">${subtitle}</span>
           <span class="meta-cond" style="color:${condCol}">${item.condition}</span>
-          <span class="meta-price">$${item.suggested_price_low}–$${item.suggested_price_high}</span>
+          ${!item._error ? `<span class="meta-price">$${item.suggested_price_low}–$${item.suggested_price_high}</span>` : ''}
         </div>
+        ${errorRow}
       </div>
-      <span class="chevron ${isOpen ? 'open' : ''}">▼</span>
+      ${!item._error ? `<span class="chevron ${isOpen ? 'open' : ''}">&#9660;</span>` : ''}
     </div>
     ${isOpen ? buildEditor(item, index) : ''}
   `;
+
+  // Use addEventListener — inline onclick with float IDs breaks on mobile Safari
+  const hdr = card.querySelector('#hdr-' + sid);
+  if (hdr && !item._error) {
+    hdr.addEventListener('touchend', function(e) {
+      e.preventDefault();
+      toggleCard(sid);
+    });
+    hdr.addEventListener('click', function() {
+      toggleCard(sid);
+    });
+  }
+
   return card;
 }
 
@@ -632,9 +655,9 @@ function buildEditor(item, index) {
 }
 
 // ── Card interactions ─────────────────────────────────────────
-function toggleCard(id) {
-  if (openCards.has(id)) openCards.delete(id);
-  else openCards.add(id);
+function toggleCard(sid) {
+  if (openCards.has(sid)) openCards.delete(sid);
+  else openCards.add(sid);
   render();
 }
 
