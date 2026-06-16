@@ -314,6 +314,7 @@
   <button class="export-btn" id="exp-csv"     onclick="doExport('csv')"     disabled><span class="exp-icon">📊</span>CSV</button>
   <button class="export-btn" id="exp-ebay"    onclick="doExport('ebay')"    disabled><span class="exp-icon">🛒</span>eBay</button>
   <button class="export-btn" id="exp-shopify" onclick="doExport('shopify')" disabled><span class="exp-icon">🏪</span>Shopify</button>
+  <button class="export-btn" onclick="clearInventory()" style="flex:0;min-width:48px;border-color:#2a1111;color:#774444"><span class="exp-icon">🗑️</span>Clear</button>
 </div>
 
 <script>
@@ -334,6 +335,28 @@ const COND_COLORS = {
 // ── State ─────────────────────────────────────────────────────
 let mode  = "comics";
 let items = { comics: [], toys: [] };
+
+// ── Persistence ───────────────────────────────────────────────
+function saveState() {
+  try {
+    // Strip blob URLs before saving (they don't survive sessions)
+    const toSave = {
+      comics: items.comics.map(i => ({ ...i, _imageUrl: null })),
+      toys:   items.toys.map(i =>   ({ ...i, _imageUrl: null })),
+    };
+    localStorage.setItem('longbox_items', JSON.stringify(toSave));
+    localStorage.setItem('longbox_mode',  mode);
+  } catch(e) { console.warn('Save failed:', e); }
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('longbox_items');
+    if (saved) items = JSON.parse(saved);
+    const savedMode = localStorage.getItem('longbox_mode');
+    if (savedMode) mode = savedMode;
+  } catch(e) { console.warn('Load failed:', e); }
+}
 let processing = [];
 
 // ── Mode switch ───────────────────────────────────────────────
@@ -349,6 +372,7 @@ function setMode(m) {
   document.getElementById('empty-hint').textContent  = m === 'comics' ? 'Drop comic photos above to get started' : 'Drop toy photos above to get started';
   document.getElementById('stat-count-label').textContent = m === 'comics' ? 'Comics' : 'Items';
   document.getElementById('stat-key-label').textContent   = m === 'comics' ? 'Key Issues' : 'Rare / HTF';
+  saveState();
   render();
 }
 
@@ -381,13 +405,13 @@ async function handleFiles(files) {
     try {
       const b64 = await fileToBase64(file);
       const data = await analyzeItem(b64, file.type || 'image/jpeg', currentMode);
-      items[currentMode].push({ ...data, _id: id, _mode: currentMode, _imageUrl: imageUrl });
+      items[currentMode].push({ ...data, _id: id, _mode: currentMode, _imageUrl: imageUrl }); saveState();
     } catch(err) {
       const msg = err.message || 'Unknown error';
       const fallback = currentMode === 'comics'
         ? { title:'⚠️ Analysis Failed', issue:'', publisher:'', year:'', condition:'VG 4.0', key_issue:false, key_notes:'', cover_description: msg, ebay_title: file.name, suggested_price_low:0, suggested_price_high:0, condition_notes: msg }
         : { title:'⚠️ Analysis Failed', brand:'', era:'', line:'', condition:'Good', has_box:false, has_accessories:false, accessories_notes:'', rare:false, rare_notes:'', item_description: msg, ebay_title: file.name, suggested_price_low:0, suggested_price_high:0, condition_notes: msg };
-      items[currentMode].push({ ...fallback, _id: id, _mode: currentMode, _imageUrl: imageUrl, _error: true });
+      items[currentMode].push({ ...fallback, _id: id, _mode: currentMode, _imageUrl: imageUrl, _error: true }); saveState();
     }
 
     processing = processing.filter(p => p.id !== id);
@@ -664,7 +688,7 @@ function toggleCard(sid) {
 function updateField(id, field, value) {
   for (const m of Object.keys(items)) {
     const item = items[m].find(i => i._id == id);
-    if (item) { item[field] = value; updateStats(); return; }
+    if (item) { item[field] = value; updateStats(); saveState(); return; }
   }
 }
 
@@ -701,6 +725,7 @@ function removeItem(id) {
     items[m] = items[m].filter(i => i._id != id);
   }
   openCards.delete(id);
+  saveState();
   render();
 }
 
@@ -794,7 +819,30 @@ function showToast(msg) {
 }
 
 // ── Init ──────────────────────────────────────────────────────
+loadState();
+// Apply saved mode to UI
+if (mode === 'toys') {
+  document.documentElement.style.setProperty('--accent', 'var(--toys-accent)');
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.classList.contains('toys')));
+  document.getElementById('logo').innerHTML = 'TOY <span>CHEST</span> AI';
+  document.getElementById('sub').textContent = 'Retro Toy Inventory System';
+  document.getElementById('drop-title').textContent = 'Drop toy photos here';
+  document.getElementById('empty-icon').textContent  = '🧸';
+  document.getElementById('empty-title').textContent = 'NO TOYS YET';
+  document.getElementById('empty-hint').textContent  = 'Drop toy photos above to get started';
+  document.getElementById('stat-count-label').textContent = 'Items';
+  document.getElementById('stat-key-label').textContent   = 'Rare / HTF';
+}
 render();
+
+// ── Clear inventory ───────────────────────────────────────────
+function clearInventory() {
+  if (!confirm('Clear all ' + mode + ' from inventory? This cannot be undone.')) return;
+  items[mode] = [];
+  saveState();
+  render();
+  showToast('Inventory cleared');
+}
 </script>
 </body>
 </html>
