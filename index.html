@@ -2,260 +2,432 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Long Box AI">
+<meta name="theme-color" content="#080808">
 <title>Long Box AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg:       #080808;
-    --surface:  #111111;
-    --border:   #1e1e1e;
-    --border2:  #2a2a2a;
-    --text:     #f0f0f0;
-    --muted:    #666;
-    --dim:      #333;
-    --green:    #39e07a;
-    --red:      #ff3d00;
-    --gold:     #ffc940;
-    --orange:   #ff8c00;
+    --bg: #080808;
+    --surface: #121212;
+    --surface2: #191919;
+    --border: #222;
+    --border2: #303030;
+    --text: #f3f3f3;
+    --muted: #8a8a8a;
+    --dim: #4c4c4c;
+    --green: #39e07a;
+    --red: #ff3d00;
+    --gold: #ffc940;
+    --orange: #ff8c00;
     --comics-accent: #ff3d00;
-    --toys-accent:   #ff8c00;
-    --accent:   var(--comics-accent);
-    --r:        12px;
+    --toys-accent: #ff8c00;
+    --accent: var(--comics-accent);
+    --r: 14px;
+    --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   html, body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'DM Sans', system-ui, sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
-    overscroll-behavior: none;
+    overscroll-behavior-y: contain;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    touch-action: manipulation;
   }
 
   /* ── Header ── */
   .header {
     position: sticky; top: 0; z-index: 100;
-    background: rgba(8,8,8,0.92);
+    background: rgba(8,8,8,0.94);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
-    padding: 14px 16px 12px;
-    display: flex; align-items: center; gap: 12px;
+    padding: calc(10px + var(--safe-top)) 14px 10px;
+    display: flex; align-items: center; gap: 10px;
   }
-  .header-title { flex: 1; }
+  .header-title { flex: 1; min-width: 0; }
   .logo {
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 26px; letter-spacing: 3px;
+    font-size: 24px; letter-spacing: 2.5px;
     color: var(--text); line-height: 1;
+    white-space: nowrap;
   }
-  .logo span { color: var(--accent); transition: color 0.3s; }
+  .logo span { color: var(--accent); transition: color 0.25s; }
   .sub {
-    font-size: 9px; letter-spacing: 3px; color: var(--muted);
+    font-size: 9px; letter-spacing: 2px; color: var(--muted);
     text-transform: uppercase; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   /* ── Mode toggle ── */
   .mode-toggle {
     display: flex; background: var(--surface);
     border: 1px solid var(--border); border-radius: 10px;
-    padding: 3px; gap: 3px; flex-shrink: 0;
+    padding: 3px; gap: 2px; flex-shrink: 0;
   }
   .mode-btn {
-    padding: 6px 12px; border-radius: 7px; border: none;
-    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+    padding: 7px 11px; border-radius: 7px; border: none;
+    font-size: 12px; font-weight: 600;
     cursor: pointer; transition: all 0.2s; color: var(--muted);
     background: transparent; white-space: nowrap;
   }
   .mode-btn.active { color: #000; }
   .mode-btn.comics.active { background: var(--comics-accent); }
-  .mode-btn.toys.active   { background: var(--toys-accent); }
+  .mode-btn.toys.active { background: var(--toys-accent); }
+
+  .icon-btn {
+    position: relative;
+    width: 38px; height: 38px; border-radius: 10px;
+    border: 1px solid var(--border2); background: var(--surface);
+    color: var(--text); font-size: 17px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+  .status-dot {
+    position: absolute; top: 5px; right: 5px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #ff4444;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .status-dot.ok { background: var(--green); }
 
   /* ── Body ── */
-  .body { padding: 16px; padding-bottom: calc(80px + var(--safe-bottom)); max-width: 640px; margin: 0 auto; }
+  .body {
+    padding: 14px 14px calc(92px + var(--safe-bottom));
+    max-width: 640px; margin: 0 auto;
+  }
+
+  /* ── Missing Key Banner ── */
+  .setup-banner {
+    background: rgba(255, 201, 64, 0.1);
+    border: 1px solid rgba(255, 201, 64, 0.4);
+    border-radius: var(--r);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer;
+  }
+  .setup-banner-text { flex: 1; font-size: 13px; color: var(--gold); line-height: 1.35; }
+  .setup-banner-text strong { display: block; color: var(--text); font-size: 13px; margin-bottom: 2px; }
+  .setup-banner-cta {
+    padding: 7px 11px; border-radius: 8px; border: none;
+    background: var(--gold); color: #000;
+    font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  }
 
   /* ── Stats bar ── */
   .stats {
-    display: flex; gap: 0; background: var(--surface);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
     border: 1px solid var(--border); border-radius: var(--r);
-    margin-bottom: 14px; overflow: hidden;
+    margin-bottom: 12px; overflow: hidden;
   }
   .stat {
-    flex: 1; padding: 11px 12px;
+    padding: 10px 8px;
     border-right: 1px solid var(--border);
+    text-align: center;
   }
   .stat:last-child { border-right: none; }
-  .stat-label { font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 2px; }
-  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--text); }
+  .stat-label { font-size: 9px; letter-spacing: 1.2px; color: var(--muted); text-transform: uppercase; margin-bottom: 2px; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 0.8px; color: var(--text); line-height: 1.1; }
   .stat-value.hi { color: var(--green); }
 
-  /* ── Drop zone ── */
-  .drop-zone {
-    border: 2px dashed var(--border2); border-radius: var(--r);
-    padding: 36px 20px; text-align: center; cursor: pointer;
-    transition: all 0.2s; margin-bottom: 14px; position: relative;
+  /* ── Mobile Capture Actions ── */
+  .capture-wrap {
+    margin-bottom: 12px;
+    border-radius: var(--r);
+    transition: all 0.2s;
   }
-  .drop-zone.drag { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
-  .drop-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-  .drop-icon { font-size: 32px; margin-bottom: 8px; }
-  .drop-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; color: #ccc; margin-bottom: 4px; }
-  .drop-hint { font-size: 12px; color: var(--muted); }
+  .capture-wrap.drag {
+    outline: 2px dashed var(--accent);
+    outline-offset: 4px;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  .capture-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .capture-btn {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px;
+    min-height: 88px;
+    padding: 14px 12px;
+    border-radius: var(--r);
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    overflow: hidden;
+    text-align: center;
+    transition: transform 0.12s, border-color 0.2s;
+  }
+  .capture-btn.primary {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  }
+  .capture-btn:active { transform: scale(0.97); }
+  .capture-btn input {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+  }
+  .cap-icon { font-size: 24px; line-height: 1; }
+  .cap-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: 1.5px; line-height: 1.1;
+  }
+  .cap-hint { font-size: 11px; color: var(--muted); }
+
+  /* ── Search & Filter Bar ── */
+  .filter-bar {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 12px; border-radius: 10px;
+    font-size: 16px;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+  .filter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .pill {
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border2); background: var(--surface);
+    color: var(--muted); font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .pill.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--text);
+  }
 
   /* ── Processing spinner ── */
   .processing-card {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--r); padding: 14px 16px;
-    display: flex; align-items: center; gap: 14px; margin-bottom: 10px;
+    border-radius: var(--r); padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
   }
   .spinner {
-    width: 20px; height: 20px; border: 2px solid var(--border2);
+    width: 22px; height: 22px; border: 2px solid var(--border2);
     border-top-color: var(--accent); border-radius: 50%;
     animation: spin 0.7s linear infinite; flex-shrink: 0;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .processing-label { font-size: 13px; color: var(--muted); }
-  .processing-file  { font-size: 11px; color: var(--dim); font-family: 'DM Mono', monospace; margin-top: 2px; }
+  .processing-label { font-size: 13px; color: var(--text); font-weight: 500; }
+  .processing-file { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; word-break: break-all; }
 
   /* ── Item card ── */
   .item-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--r); margin-bottom: 10px; overflow: hidden;
-    transition: border-color 0.2s;
   }
-  .item-card.key-comic  { border-color: var(--gold); box-shadow: 0 0 20px rgba(255,201,64,0.1); }
-  .item-card.rare-toy   { border-color: var(--orange); box-shadow: 0 0 20px rgba(255,140,0,0.1); }
-  .item-card.error-card { border-color: #442222; }
+  .item-card.key-comic { border-color: rgba(255,201,64,0.7); box-shadow: 0 0 18px rgba(255,201,64,0.08); }
+  .item-card.rare-toy { border-color: rgba(255,140,0,0.7); box-shadow: 0 0 18px rgba(255,140,0,0.08); }
+  .item-card.error-card { border-color: #552222; }
 
   .card-header {
     display: flex; align-items: center; gap: 12px;
-    padding: 12px 14px; cursor: pointer; user-select: none;
+    padding: 12px; cursor: pointer; user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
   .card-thumb {
-    width: 48px; height: 66px; object-fit: cover;
-    border-radius: 6px; flex-shrink: 0; background: var(--border);
+    width: 52px; height: 70px; object-fit: cover;
+    border-radius: 7px; flex-shrink: 0; background: var(--surface2);
   }
   .card-thumb-placeholder {
-    width: 48px; height: 66px; border-radius: 6px; flex-shrink: 0;
-    background: var(--border); display: flex; align-items: center;
-    justify-content: center; font-size: 20px; color: var(--dim);
+    width: 52px; height: 70px; border-radius: 7px; flex-shrink: 0;
+    background: var(--surface2); display: flex; align-items: center;
+    justify-content: center; font-size: 22px; color: var(--dim);
   }
   .card-info { flex: 1; min-width: 0; }
   .card-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .card-title {
-    font-family: 'Bebas Neue', sans-serif; font-size: 16px;
-    letter-spacing: 0.5px; color: var(--text); line-height: 1.2;
+    font-family: 'Bebas Neue', sans-serif; font-size: 18px;
+    letter-spacing: 0.6px; color: var(--text); line-height: 1.1;
   }
+  .card-issue { color: var(--muted); font-size: 13px; font-weight: 600; }
   .badge {
     font-size: 9px; font-weight: 700; padding: 2px 6px;
-    border-radius: 4px; letter-spacing: 1px; flex-shrink: 0;
+    border-radius: 4px; letter-spacing: 0.8px; flex-shrink: 0;
   }
-  .badge-key  { background: var(--gold); color: #000; }
+  .badge-key { background: var(--gold); color: #000; }
   .badge-rare { background: var(--orange); color: #000; }
-  .badge-box  { background: rgba(57,224,122,0.15); color: var(--green); border: 1px solid rgba(57,224,122,0.3); }
-  .badge-err  { background: #331111; color: #ff6666; }
-  .card-meta { display: flex; gap: 10px; margin-top: 3px; font-size: 12px; flex-wrap: wrap; align-items: center; }
-  .meta-pub   { color: var(--muted); }
-  .meta-year  { color: var(--dim); }
-  .meta-cond  { font-weight: 600; }
-  .meta-price { color: var(--green); margin-left: auto; white-space: nowrap; }
-  .chevron    { color: var(--dim); font-size: 12px; transition: transform 0.2s; flex-shrink: 0; }
+  .badge-box { background: rgba(57,224,122,0.14); color: var(--green); border: 1px solid rgba(57,224,122,0.3); }
+  .badge-err { background: #3b1414; color: #ff8080; }
+  .card-meta { display: flex; gap: 8px; margin-top: 4px; font-size: 12px; flex-wrap: wrap; align-items: center; }
+  .meta-pub { color: var(--muted); }
+  .meta-cond { font-weight: 700; }
+  .meta-price { color: var(--green); font-weight: 700; margin-left: auto; white-space: nowrap; }
+  .meta-range { color: var(--muted); font-size: 11px; width: 100%; }
+  .chevron { color: var(--muted); font-size: 11px; transition: transform 0.2s; flex-shrink: 0; padding: 4px; }
   .chevron.open { transform: rotate(180deg); }
 
-  /* ── Card editor ── */
-  .card-editor { padding: 0 14px 14px; border-top: 1px solid var(--border); }
-  .editor-grid { padding-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-  .field-full { grid-column: span 2; }
+  .error-box {
+    margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .error-msg { font-size: 12px; color: #ff8877; word-break: break-word; line-height: 1.35; flex: 1; min-width: 140px; }
+  .retry-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
 
+  /* ── Card editor (16px inputs prevent iOS auto-zoom) ── */
+  .card-editor { padding: 0 12px 14px; border-top: 1px solid var(--border); }
+  .editor-grid { padding-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field-full { grid-column: span 2; }
   .field-label {
-    font-size: 9px; letter-spacing: 2px; color: var(--muted);
-    text-transform: uppercase; margin-bottom: 5px; display: block;
+    font-size: 10px; letter-spacing: 1.4px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 4px; display: block; font-weight: 600;
   }
   .field-input, .field-select, .field-textarea {
     width: 100%; background: var(--bg); border: 1px solid var(--border2);
-    color: var(--text); padding: 8px 10px; border-radius: 8px;
-    font-family: 'DM Sans', sans-serif; font-size: 13px; line-height: 1.4;
+    color: var(--text); padding: 10px 11px; border-radius: 9px;
+    font-size: 16px; line-height: 1.35;
     -webkit-appearance: none; appearance: none;
-    transition: border-color 0.15s;
   }
   .field-input:focus, .field-select:focus, .field-textarea:focus {
     outline: none; border-color: var(--accent);
   }
-  .field-textarea { resize: vertical; min-height: 70px; }
-  .field-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; cursor: pointer; }
-  .char-count { font-size: 10px; color: var(--muted); text-align: right; margin-top: 3px; }
-  .char-count.over { color: #ff4444; }
+  .field-textarea { resize: vertical; min-height: 76px; }
+  .field-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center; padding-right: 32px;
+  }
+  .char-count { font-size: 11px; color: var(--muted); text-align: right; margin-top: 3px; }
+  .char-count.over { color: #ff5555; font-weight: 600; }
 
-  /* ── Toggle buttons ── */
   .toggle-group { display: flex; gap: 6px; }
   .toggle-btn {
-    flex: 1; padding: 7px 6px; border-radius: 8px; border: 1px solid var(--border2);
-    background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif;
-    font-size: 12px; cursor: pointer; transition: all 0.15s; text-align: center;
-    -webkit-tap-highlight-color: transparent;
+    flex: 1; padding: 10px 6px; border-radius: 9px; border: 1px solid var(--border2);
+    background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 600; cursor: pointer; text-align: center;
   }
-  .toggle-btn.on-gold   { border-color: var(--gold); background: rgba(255,201,64,0.12); color: var(--gold); }
-  .toggle-btn.on-green  { border-color: var(--green); background: rgba(57,224,122,0.1); color: var(--green); }
-  .toggle-btn.on-orange { border-color: var(--orange); background: rgba(255,140,0,0.12); color: var(--orange); }
-  .toggle-btn.off { border-color: var(--border); color: var(--dim); }
+  .toggle-btn.on-gold { border-color: var(--gold); background: rgba(255,201,64,0.14); color: var(--gold); }
+  .toggle-btn.on-green { border-color: var(--green); background: rgba(57,224,122,0.12); color: var(--green); }
+  .toggle-btn.on-orange { border-color: var(--orange); background: rgba(255,140,0,0.14); color: var(--orange); }
+  .toggle-btn.off { border-color: var(--border); color: var(--muted); }
 
+  .editor-footer {
+    margin-top: 12px; display: flex; gap: 8px; justify-content: space-between; align-items: center;
+  }
   .remove-btn {
-    margin-top: 12px; background: transparent; border: 1px solid #2a1111;
-    color: #774444; padding: 7px 14px; border-radius: 8px; cursor: pointer;
-    font-family: 'DM Sans', sans-serif; font-size: 12px;
-    -webkit-tap-highlight-color: transparent;
+    background: transparent; border: 1px solid #441c1c;
+    color: #cc6666; padding: 9px 14px; border-radius: 9px; cursor: pointer;
+    font-size: 13px; font-weight: 500;
+  }
+  .done-btn {
+    background: var(--surface2); border: 1px solid var(--border2);
+    color: var(--text); padding: 9px 16px; border-radius: 9px; cursor: pointer;
+    font-size: 13px; font-weight: 600;
   }
 
   /* ── Empty state ── */
-  .empty { text-align: center; padding: 56px 20px; color: var(--dim); }
-  .empty-icon  { font-size: 52px; margin-bottom: 14px; }
-  .empty-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; margin-bottom: 6px; color: var(--border2); }
-  .empty-hint  { font-size: 13px; }
+  .empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+  .empty-icon { font-size: 46px; margin-bottom: 10px; }
+  .empty-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2.5px; margin-bottom: 6px; color: var(--text); }
+  .empty-hint { font-size: 13px; max-width: 280px; margin: 0 auto; }
 
   /* ── Export bar ── */
   .export-bar {
     position: fixed; bottom: 0; left: 0; right: 0;
-    background: rgba(8,8,8,0.95); backdrop-filter: blur(16px);
+    background: rgba(8,8,8,0.96); backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--border);
-    padding: 10px 16px calc(10px + var(--safe-bottom));
+    padding: 8px 12px calc(10px + var(--safe-bottom));
     display: flex; gap: 8px; z-index: 100;
   }
   .export-btn {
-    flex: 1; padding: 11px 6px; border-radius: 10px;
+    flex: 1; padding: 10px 6px; border-radius: 10px;
     border: 1px solid var(--border2); background: var(--surface);
-    color: var(--text); font-family: 'DM Sans', sans-serif;
-    font-size: 12px; font-weight: 500; cursor: pointer;
-    transition: all 0.2s; text-align: center;
-    -webkit-tap-highlight-color: transparent;
+    color: var(--text); font-size: 12px; font-weight: 600;
+    cursor: pointer; text-align: center;
   }
-  .export-btn .exp-icon { font-size: 16px; display: block; margin-bottom: 3px; }
-  .export-btn:active { transform: scale(0.97); }
-  .export-btn.done { border-color: var(--green); color: var(--green); background: rgba(57,224,122,0.08); }
+  .export-btn.primary {
+    border-color: rgba(57,224,122,0.5);
+    background: rgba(57,224,122,0.1);
+    color: var(--green);
+  }
+  .export-btn .exp-icon { font-size: 16px; display: block; margin-bottom: 2px; line-height: 1.1; }
+  .export-btn:active { transform: scale(0.96); }
+  .export-btn.done { border-color: var(--green); color: var(--green); background: rgba(57,224,122,0.16); }
   .export-btn:disabled { opacity: 0.35; cursor: default; }
+
+  /* ── Modal / Bottom sheet ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.75);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 560px;
+    background: #141414;
+    border-top: 1px solid var(--border2);
+    border-radius: 18px 18px 0 0;
+    padding: 18px 16px calc(22px + var(--safe-bottom));
+    max-height: 88vh; overflow-y: auto;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px;
+  }
+  .modal-close {
+    width: 34px; height: 34px; border-radius: 9px;
+    border: 1px solid var(--border2); background: var(--surface2);
+    color: var(--text); font-size: 16px; cursor: pointer;
+  }
+  .setting-group { margin-bottom: 14px; }
+  .setting-note { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
+  .setting-note a { color: var(--gold); text-decoration: none; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .action-btn {
+    padding: 11px 12px; border-radius: 10px;
+    border: 1px solid var(--border2); background: var(--surface2);
+    color: var(--text); font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: center; position: relative; overflow: hidden;
+  }
+  .action-btn.save {
+    width: 100%; border: none; background: var(--green); color: #000;
+    font-weight: 700; margin-top: 6px;
+  }
+  .action-btn.danger { border-color: #4a1e1e; color: #ff7777; width: 100%; margin-top: 10px; }
+  .action-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 
   /* ── Toast ── */
   .toast {
-    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
-    background: var(--surface); border: 1px solid var(--border2);
-    color: var(--text); padding: 10px 18px; border-radius: 20px;
-    font-size: 13px; z-index: 200; pointer-events: none;
-    animation: fadeInOut 2.5s ease forwards;
-    white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    position: fixed; top: calc(68px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+    background: #1e1e1e; border: 1px solid var(--border2);
+    color: var(--text); padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; z-index: 400; pointer-events: none;
+    animation: fadeInOut 2.6s ease forwards;
+    white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.6);
   }
   @keyframes fadeInOut {
-    0%   { opacity: 0; transform: translateX(-50%) translateY(-6px); }
-    15%  { opacity: 1; transform: translateX(-50%) translateY(0); }
-    75%  { opacity: 1; }
+    0% { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+    14% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    78% { opacity: 1; }
     100% { opacity: 0; }
   }
 </style>
@@ -265,39 +437,70 @@
 <div class="header">
   <div class="header-title">
     <div class="logo" id="logo">LONG <span>BOX</span> AI</div>
-    <div class="sub" id="sub">Comic Inventory System</div>
+    <div class="sub" id="sub">Comic Inventory · Gemini</div>
   </div>
   <div class="mode-toggle">
-    <button class="mode-btn comics active" onclick="setMode('comics')">📚 Comics</button>
-    <button class="mode-btn toys"          onclick="setMode('toys')">🤖 Toys</button>
+    <button class="mode-btn comics active" onclick="setMode('comics')">Comics</button>
+    <button class="mode-btn toys" onclick="setMode('toys')">Toys</button>
   </div>
+  <button class="icon-btn" onclick="openSettings()" aria-label="Settings">
+    ⚙️
+    <span class="status-dot" id="key-dot"></span>
+  </button>
 </div>
 
 <div class="body">
+  <div class="setup-banner" id="setup-banner" style="display:none" onclick="openSettings()">
+    <div class="setup-banner-text">
+      <strong>Add your Google Gemini API key</strong>
+      Stored only in this browser on your phone.
+    </div>
+    <button class="setup-banner-cta" type="button">Set Up</button>
+  </div>
+
   <div class="stats" id="stats" style="display:none">
     <div class="stat">
       <div class="stat-label" id="stat-count-label">Comics</div>
       <div class="stat-value" id="stat-count">0</div>
     </div>
     <div class="stat">
-      <div class="stat-label" id="stat-key-label">Key Issues</div>
+      <div class="stat-label" id="stat-key-label">Keys</div>
       <div class="stat-value" id="stat-key">0</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Est. Low</div>
-      <div class="stat-value" id="stat-low">$0</div>
+      <div class="stat-label">Asking</div>
+      <div class="stat-value hi" id="stat-ask">$0</div>
     </div>
     <div class="stat">
       <div class="stat-label">Est. High</div>
-      <div class="stat-value hi" id="stat-high">$0</div>
+      <div class="stat-value" id="stat-high">$0</div>
     </div>
   </div>
 
-  <div class="drop-zone" id="drop-zone">
-    <input type="file" accept="image/*" multiple id="file-input">
-    <div class="drop-icon">📸</div>
-    <div class="drop-title" id="drop-title">Drop comic photos here</div>
-    <div class="drop-hint">Tap to choose from camera or photos</div>
+  <div class="capture-wrap" id="drop-zone">
+    <div class="capture-actions">
+      <label class="capture-btn primary">
+        <input type="file" accept="image/*" capture="environment" id="camera-input">
+        <span class="cap-icon">📸</span>
+        <span class="cap-title">Take Photo</span>
+        <span class="cap-hint" id="cam-hint">Rear camera</span>
+      </label>
+      <label class="capture-btn">
+        <input type="file" accept="image/*" multiple id="file-input">
+        <span class="cap-icon">🖼️</span>
+        <span class="cap-title">Choose Photos</span>
+        <span class="cap-hint">Batch upload</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="filter-bar" id="filter-bar" style="display:none">
+    <input class="search-input" id="search-input" type="search" placeholder="Search title, publisher, condition…" oninput="render()">
+    <div class="filter-pills">
+      <button class="pill active" id="pill-all" onclick="setFilter('all')">All</button>
+      <button class="pill" id="pill-key" onclick="setFilter('key')">Key / Rare</button>
+      <button class="pill" id="pill-err" onclick="setFilter('err')">Errors</button>
+    </div>
   </div>
 
   <div id="processing-list"></div>
@@ -306,21 +509,70 @@
   <div class="empty" id="empty-state">
     <div class="empty-icon" id="empty-icon">🗃️</div>
     <div class="empty-title" id="empty-title">INVENTORY EMPTY</div>
-    <div class="empty-hint" id="empty-hint">Drop comic photos above to get started</div>
+    <div class="empty-hint" id="empty-hint">Tap Take Photo to snap a cover or Choose Photos to batch upload from your library.</div>
   </div>
 </div>
 
 <div class="export-bar" id="export-bar" style="display:none">
-  <button class="export-btn" id="exp-csv"     onclick="doExport('csv')"     disabled><span class="exp-icon">📊</span>CSV</button>
-  <button class="export-btn" id="exp-ebay"    onclick="doExport('ebay')"    disabled><span class="exp-icon">🛒</span>eBay</button>
-  <button class="export-btn" id="exp-shopify" onclick="doExport('shopify')" disabled><span class="exp-icon">🏪</span>Shopify</button>
-  <button class="export-btn" onclick="clearInventory()" style="flex:0;min-width:48px;border-color:#2a1111;color:#774444"><span class="exp-icon">🗑️</span>Clear</button>
+  <button class="export-btn primary" id="exp-shopify" onclick="doExport('shopify')" disabled><span class="exp-icon">🏪</span>Shopify</button>
+  <button class="export-btn" id="exp-csv" onclick="doExport('csv')" disabled><span class="exp-icon">📊</span>CSV</button>
+  <button class="export-btn" id="exp-ebay" onclick="doExport('ebay')" disabled><span class="exp-icon">🛒</span>eBay</button>
+  <button class="export-btn" onclick="openSettings()"><span class="exp-icon">💾</span>Backup</button>
+</div>
+
+<!-- Settings / Backup Modal -->
+<div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">SETTINGS & BACKUP</div>
+      <button class="modal-close" onclick="closeSettings()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="setting-group">
+      <label class="field-label" for="gemini-key-input">Google Gemini API Key</label>
+      <input class="field-input" id="gemini-key-input" type="password" placeholder="AIza..." autocomplete="off">
+      <div class="setting-note">
+        Never hardcoded in this file—saved only in your browser's local storage.
+        Get a key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label class="field-label" for="gemini-model-select">Gemini Model</label>
+      <select class="field-select" id="gemini-model-select">
+        <option value="gemini-2.5-flash">gemini-2.5-flash (Fast & recommended)</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro (Best grading detail)</option>
+        <option value="gemini-2.0-flash">gemini-2.0-flash (Legacy fast)</option>
+      </select>
+    </div>
+
+    <div class="setting-group">
+      <label class="field-label" for="shopify-status-select">Shopify CSV Default Status</label>
+      <select class="field-select" id="shopify-status-select">
+        <option value="draft">draft (Recommended — review & add photos first)</option>
+        <option value="active">active (Live immediately on import)</option>
+      </select>
+    </div>
+
+    <button class="action-btn save" onclick="saveSettings()">Save Settings</button>
+
+    <div class="setting-group" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+      <label class="field-label">Inventory Backup (Comics + Toys)</label>
+      <div class="btn-row">
+        <button class="action-btn" onclick="exportBackupJSON()">Download JSON</button>
+        <label class="action-btn">
+          Restore JSON
+          <input type="file" accept=".json,application/json" id="restore-input" onchange="importBackupJSON(this)">
+        </label>
+      </div>
+      <div class="setting-note">Back up periodically so you never lose scanned items if your phone clears browser data.</div>
+      <button class="action-btn danger" onclick="clearInventory()">Clear current tab inventory</button>
+    </div>
+  </div>
 </div>
 
 <script>
-// ── Config ───────────────────────────────────────────────────
-const API_KEY = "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";
-
+// ── Constants ─────────────────────────────────────────────────
 const COMIC_CONDITIONS = ["MT 9.8","NM 9.4","VF/NM 9.0","VF 8.0","FN 6.0","VG 4.0","GD 2.0","FR 1.0"];
 const TOY_CONDITIONS   = ["Mint in Box","Near Mint","Excellent","Very Good","Good","Fair","Poor"];
 
@@ -332,86 +584,229 @@ const COND_COLORS = {
   "Very Good":"#ffc940","Good":"#ffaa22","Fair":"#ff7744","Poor":"#ff4444",
 };
 
+const STORAGE_KEYS = {
+  items: 'longbox_items',
+  mode: 'longbox_mode',
+  geminiKey: 'longbox_gemini_key',
+  geminiModel: 'longbox_gemini_model',
+  shopifyStatus: 'longbox_shopify_status',
+};
+
 // ── State ─────────────────────────────────────────────────────
-let mode  = "comics";
+let mode = "comics";
+let activeFilter = "all";
 let items = { comics: [], toys: [] };
+let processing = [];
+let openCards = new Set();
+// Keep compressed image data in memory for current session retries
+const sessionImages = new Map();
+
+let config = {
+  geminiKey: '',
+  geminiModel: 'gemini-2.5-flash',
+  shopifyStatus: 'draft',
+};
 
 // ── Persistence ───────────────────────────────────────────────
 function saveState() {
   try {
-    // Strip blob URLs before saving (they don't survive sessions)
     const toSave = {
-      comics: items.comics.map(i => ({ ...i, _imageUrl: null })),
-      toys:   items.toys.map(i =>   ({ ...i, _imageUrl: null })),
+      comics: (items.comics || []).map(i => ({ ...i, _imageUrl: null })),
+      toys:   (items.toys || []).map(i => ({ ...i, _imageUrl: null })),
     };
-    localStorage.setItem('longbox_items', JSON.stringify(toSave));
-    localStorage.setItem('longbox_mode',  mode);
-  } catch(e) { console.warn('Save failed:', e); }
+    localStorage.setItem(STORAGE_KEYS.items, JSON.stringify(toSave));
+    localStorage.setItem(STORAGE_KEYS.mode, mode);
+  } catch (e) {
+    console.warn('Save failed:', e);
+    showToast('Storage full — download a JSON backup');
+  }
 }
 
 function loadState() {
   try {
-    const saved = localStorage.getItem('longbox_items');
-    if (saved) items = JSON.parse(saved);
-    const savedMode = localStorage.getItem('longbox_mode');
-    if (savedMode) mode = savedMode;
-  } catch(e) { console.warn('Load failed:', e); }
+    const saved = localStorage.getItem(STORAGE_KEYS.items);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      items = {
+        comics: Array.isArray(parsed.comics) ? parsed.comics : [],
+        toys: Array.isArray(parsed.toys) ? parsed.toys : [],
+      };
+    }
+    const savedMode = localStorage.getItem(STORAGE_KEYS.mode);
+    if (savedMode === 'comics' || savedMode === 'toys') mode = savedMode;
+    config.geminiKey = localStorage.getItem(STORAGE_KEYS.geminiKey) || '';
+    config.geminiModel = localStorage.getItem(STORAGE_KEYS.geminiModel) || 'gemini-2.5-flash';
+    config.shopifyStatus = localStorage.getItem(STORAGE_KEYS.shopifyStatus) || 'draft';
+  } catch (e) {
+    console.warn('Load failed:', e);
+  }
 }
-let processing = [];
 
-// ── Mode switch ───────────────────────────────────────────────
+function updateKeyUI() {
+  const hasKey = Boolean(config.geminiKey && config.geminiKey.trim());
+  document.getElementById('key-dot').classList.toggle('ok', hasKey);
+  document.getElementById('setup-banner').style.display = hasKey ? 'none' : 'flex';
+}
+
+// ── Settings Modal ────────────────────────────────────────────
+function openSettings() {
+  document.getElementById('gemini-key-input').value = config.geminiKey;
+  document.getElementById('gemini-model-select').value = config.geminiModel;
+  document.getElementById('shopify-status-select').value = config.shopifyStatus;
+  document.getElementById('settings-modal').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settings-modal').classList.remove('open');
+}
+
+function saveSettings() {
+  config.geminiKey = document.getElementById('gemini-key-input').value.trim();
+  config.geminiModel = document.getElementById('gemini-model-select').value;
+  config.shopifyStatus = document.getElementById('shopify-status-select').value;
+
+  localStorage.setItem(STORAGE_KEYS.geminiKey, config.geminiKey);
+  localStorage.setItem(STORAGE_KEYS.geminiModel, config.geminiModel);
+  localStorage.setItem(STORAGE_KEYS.shopifyStatus, config.shopifyStatus);
+
+  updateKeyUI();
+  closeSettings();
+  showToast(config.geminiKey ? 'Settings saved' : 'API key cleared');
+}
+
+// ── Mode & Filters ────────────────────────────────────────────
 function setMode(m) {
   mode = m;
+  activeFilter = 'all';
+  document.getElementById('search-input').value = '';
   document.documentElement.style.setProperty('--accent', m === 'comics' ? 'var(--comics-accent)' : 'var(--toys-accent)');
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.classList.contains(m)));
   document.getElementById('logo').innerHTML = m === 'comics' ? 'LONG <span>BOX</span> AI' : 'TOY <span>CHEST</span> AI';
-  document.getElementById('sub').textContent = m === 'comics' ? 'Comic Inventory System' : 'Retro Toy Inventory System';
-  document.getElementById('drop-title').textContent = m === 'comics' ? 'Drop comic photos here' : 'Drop toy photos here';
-  document.getElementById('empty-icon').textContent  = m === 'comics' ? '🗃️' : '🧸';
+  document.getElementById('sub').textContent = m === 'comics' ? 'Comic Inventory · Gemini' : 'Toy Inventory · Gemini';
+  document.getElementById('empty-icon').textContent = m === 'comics' ? '🗃️' : '🧸';
   document.getElementById('empty-title').textContent = m === 'comics' ? 'INVENTORY EMPTY' : 'NO TOYS YET';
-  document.getElementById('empty-hint').textContent  = m === 'comics' ? 'Drop comic photos above to get started' : 'Drop toy photos above to get started';
+  document.getElementById('empty-hint').textContent = m === 'comics'
+    ? 'Tap Take Photo to snap a comic cover or Choose Photos to batch upload.'
+    : 'Tap Take Photo to snap a collectible toy or Choose Photos to batch upload.';
   document.getElementById('stat-count-label').textContent = m === 'comics' ? 'Comics' : 'Items';
-  document.getElementById('stat-key-label').textContent   = m === 'comics' ? 'Key Issues' : 'Rare / HTF';
+  document.getElementById('stat-key-label').textContent = m === 'comics' ? 'Keys' : 'Rare';
+  document.getElementById('pill-key').textContent = m === 'comics' ? 'Key Issues' : 'Rare / HTF';
+  updateFilterPills();
   saveState();
   render();
 }
 
-// ── Drop zone ─────────────────────────────────────────────────
+function setFilter(f) {
+  activeFilter = f;
+  updateFilterPills();
+  render();
+}
+
+function updateFilterPills() {
+  ['all', 'key', 'err'].forEach(f => {
+    const el = document.getElementById('pill-' + f);
+    if (el) el.classList.toggle('active', activeFilter === f);
+  });
+}
+
+// ── File Input & Drag/Drop ────────────────────────────────────
 const dz = document.getElementById('drop-zone');
 const fi = document.getElementById('file-input');
+const ci = document.getElementById('camera-input');
 
-dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
 dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
 dz.addEventListener('drop', e => {
   e.preventDefault(); dz.classList.remove('drag');
   const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'));
   if (files.length) handleFiles(files);
 });
+
 fi.addEventListener('change', e => {
   const files = [...e.target.files];
   if (files.length) handleFiles(files);
   fi.value = '';
 });
+ci.addEventListener('change', e => {
+  const files = [...e.target.files];
+  if (files.length) handleFiles(files);
+  ci.value = '';
+});
 
-// ── File handling ─────────────────────────────────────────────
+// ── Image Compression (faster mobile uploads) ─────────────────
+function compressImage(file, maxDim = 1600, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read photo file'));
+    reader.onload = ev => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Unsupported image format'));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve({
+          b64: dataUrl.split(',')[1],
+          mediaType: 'image/jpeg',
+          previewUrl: dataUrl,
+        });
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── File Handling ─────────────────────────────────────────────
 async function handleFiles(files) {
+  if (!config.geminiKey.trim()) {
+    openSettings();
+    showToast('Add your Google Gemini API key first');
+    return;
+  }
+
   const currentMode = mode;
   for (const file of files) {
-    const id = Date.now() + Math.random();
-    const imageUrl = URL.createObjectURL(file);
-    processing.push({ id, name: file.name });
+    const id = String(Date.now() + Math.floor(Math.random() * 10000));
+    const localUrl = URL.createObjectURL(file);
+    processing.push({ id, name: file.name || 'photo.jpg' });
     renderProcessing();
 
     try {
-      const b64 = await fileToBase64(file);
-      const data = await analyzeItem(b64, file.type || 'image/jpeg', currentMode);
-      items[currentMode].push({ ...data, _id: id, _mode: currentMode, _imageUrl: imageUrl }); saveState();
-    } catch(err) {
+      const compressed = await compressImage(file);
+      sessionImages.set(id, compressed);
+      const data = await analyzeItemWithGemini(compressed.b64, compressed.mediaType, currentMode);
+      const askPrice = Number(data.suggested_price_high) || Number(data.suggested_price_low) || 0;
+      items[currentMode].unshift({
+        ...data,
+        asking_price: askPrice,
+        _id: id,
+        _mode: currentMode,
+        _imageUrl: localUrl,
+        _error: false,
+      });
+      saveState();
+      showToast(`Added ${data.title || 'item'}`);
+    } catch (err) {
       const msg = err.message || 'Unknown error';
       const fallback = currentMode === 'comics'
-        ? { title:'⚠️ Analysis Failed', issue:'', publisher:'', year:'', condition:'VG 4.0', key_issue:false, key_notes:'', cover_description: msg, ebay_title: file.name, suggested_price_low:0, suggested_price_high:0, condition_notes: msg }
-        : { title:'⚠️ Analysis Failed', brand:'', era:'', line:'', condition:'Good', has_box:false, has_accessories:false, accessories_notes:'', rare:false, rare_notes:'', item_description: msg, ebay_title: file.name, suggested_price_low:0, suggested_price_high:0, condition_notes: msg };
-      items[currentMode].push({ ...fallback, _id: id, _mode: currentMode, _imageUrl: imageUrl, _error: true }); saveState();
+        ? { title:'Analysis Failed', issue:'', publisher:'', year:'', condition:'VG 4.0', key_issue:false, key_notes:'', cover_description: msg, ebay_title: file.name || 'Comic', suggested_price_low:0, suggested_price_high:0, asking_price:0, condition_notes: msg }
+        : { title:'Analysis Failed', brand:'', era:'', line:'', condition:'Good', has_box:false, has_accessories:false, accessories_notes:'', rare:false, rare_notes:'', item_description: msg, ebay_title: file.name || 'Toy', suggested_price_low:0, suggested_price_high:0, asking_price:0, condition_notes: msg };
+      items[currentMode].unshift({ ...fallback, _id: id, _mode: currentMode, _imageUrl: localUrl, _error: true });
+      saveState();
     }
 
     processing = processing.filter(p => p.id !== id);
@@ -420,102 +815,148 @@ async function handleFiles(files) {
   }
 }
 
-function fileToBase64(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload  = () => res(r.result.split(',')[1]);
-    r.onerror = rej;
-    r.readAsDataURL(file);
-  });
+async function retryItem(id) {
+  const cached = sessionImages.get(String(id));
+  if (!cached) {
+    showToast('Original photo expired — please re-add photo');
+    return;
+  }
+  if (!config.geminiKey.trim()) {
+    openSettings();
+    showToast('Add your Google Gemini API key first');
+    return;
+  }
+
+  let foundMode = null;
+  let idx = -1;
+  for (const m of Object.keys(items)) {
+    const i = items[m].findIndex(x => String(x._id) === String(id));
+    if (i !== -1) { foundMode = m; idx = i; break; }
+  }
+  if (idx === -1) return;
+
+  const existing = items[foundMode][idx];
+  processing.push({ id: String(id), name: 'Retrying scan…' });
+  renderProcessing();
+
+  try {
+    const data = await analyzeItemWithGemini(cached.b64, cached.mediaType, foundMode);
+    const askPrice = Number(data.suggested_price_high) || Number(data.suggested_price_low) || 0;
+    items[foundMode][idx] = {
+      ...data,
+      asking_price: askPrice,
+      _id: existing._id,
+      _mode: foundMode,
+      _imageUrl: existing._imageUrl,
+      _error: false,
+    };
+    saveState();
+    showToast(`Scanned ${data.title || 'item'}`);
+  } catch (err) {
+    items[foundMode][idx].condition_notes = err.message || 'Retry failed';
+    if (foundMode === 'comics') items[foundMode][idx].cover_description = err.message || 'Retry failed';
+    else items[foundMode][idx].item_description = err.message || 'Retry failed';
+    saveState();
+    showToast('Retry failed — check API key or connection');
+  }
+
+  processing = processing.filter(p => String(p.id) !== String(id));
+  renderProcessing();
+  render();
 }
 
-// ── Claude API ────────────────────────────────────────────────
-async function analyzeItem(b64, mediaType, m) {
-  const comicPrompt = `You are a comic book expert and CGC-style grader. Analyze this image.
-Return ONLY valid JSON — no markdown fences, no explanation, just the raw JSON object:
-{"title":"series title","issue":"issue number e.g. #300","publisher":"publisher name","year":"year or null","condition":"one of: MT 9.8, NM 9.4, VF/NM 9.0, VF 8.0, FN 6.0, VG 4.0, GD 2.0, FR 1.0","key_issue":true or false,"key_notes":"significance or null","cover_description":"1-2 sentence cover description","suggested_price_low":number,"suggested_price_high":number,"ebay_title":"eBay title under 80 chars","condition_notes":"spine/staple/color observations"}`;
+// ── Google Gemini API ─────────────────────────────────────────
+async function analyzeItemWithGemini(b64, mediaType, m) {
+  const comicPrompt = `You are a comic book expert and CGC-style grader. Analyze this image carefully.
+Return ONLY valid JSON with no markdown fences and no extra commentary:
+{"title":"series title","issue":"issue number e.g. #300","publisher":"publisher name","year":"year or empty string","condition":"one of: MT 9.8, NM 9.4, VF/NM 9.0, VF 8.0, FN 6.0, VG 4.0, GD 2.0, FR 1.0","key_issue":true or false,"key_notes":"significance or empty string","cover_description":"1-2 sentence cover description","suggested_price_low":number,"suggested_price_high":number,"ebay_title":"clean marketplace title under 80 chars","condition_notes":"spine/staple/corner/color observations"}`;
 
-  const toyPrompt = `You are a vintage toy expert and appraiser. Analyze this image.
-Return ONLY valid JSON — no markdown fences, no explanation, just the raw JSON object:
-{"title":"item name","brand":"manufacturer","era":"decade e.g. 1980s","line":"toy line or null","condition":"one of: Mint in Box, Near Mint, Excellent, Very Good, Good, Fair, Poor","has_box":true or false,"has_accessories":true or false,"accessories_notes":"what's present or null","rare":true or false,"rare_notes":"rarity info or null","item_description":"1-2 sentence description","suggested_price_low":number,"suggested_price_high":number,"ebay_title":"eBay title under 80 chars","condition_notes":"paint/joints/decals observations"}`;
+  const toyPrompt = `You are a vintage toy expert and appraiser. Analyze this image carefully.
+Return ONLY valid JSON with no markdown fences and no extra commentary:
+{"title":"item name","brand":"manufacturer","era":"decade e.g. 1980s","line":"toy line or empty string","condition":"one of: Mint in Box, Near Mint, Excellent, Very Good, Good, Fair, Poor","has_box":true or false,"has_accessories":true or false,"accessories_notes":"what is present or empty string","rare":true or false,"rare_notes":"rarity info or empty string","item_description":"1-2 sentence description","suggested_price_low":number,"suggested_price_high":number,"ebay_title":"clean marketplace title under 80 chars","condition_notes":"paint/joints/decals/box observations"}`;
 
-  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.geminiModel)}:generateContent?key=${encodeURIComponent(config.geminiKey)}`;
+
+  const resp = await fetch(endpoint, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': API_KEY,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1024,
-      messages: [{
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: mediaType, data: b64 } },
-          { type: 'text', text: m === 'comics' ? comicPrompt : toyPrompt }
+      contents: [{
+        parts: [
+          { text: m === 'comics' ? comicPrompt : toyPrompt },
+          { inlineData: { mimeType: mediaType, data: b64 } },
         ]
-      }]
-    })
+      }],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: 'application/json',
+      },
+    }),
   });
 
   const json = await resp.json();
-
   if (!resp.ok) {
-    throw new Error(`API ${resp.status}: ${json?.error?.message || JSON.stringify(json)}`);
-  }
-  if (json.type === 'error') {
-    throw new Error(`API error: ${json.error?.message || JSON.stringify(json.error)}`);
+    throw new Error(`Gemini API ${resp.status}: ${json?.error?.message || 'Request failed'}`);
   }
 
-  const text = (json.content || []).find(b => b.type === 'text')?.text || '';
-  if (!text) throw new Error(`Empty response. Full payload: ${JSON.stringify(json).slice(0,300)}`);
+  const text = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
+  if (!text) {
+    throw new Error('Empty response from Gemini');
+  }
 
-  // Strip any accidental markdown fences
   const clean = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
-
   try {
     return JSON.parse(clean);
-  } catch(e) {
-    throw new Error(`JSON parse failed. Claude said: "${clean.slice(0, 300)}"`);
+  } catch (e) {
+    throw new Error(`Could not parse JSON: ${clean.slice(0, 180)}`);
   }
 }
 
 // ── Render ────────────────────────────────────────────────────
+function getFilteredList() {
+  const list = items[mode] || [];
+  const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+  return list.filter(i => {
+    if (activeFilter === 'key' && !(mode === 'comics' ? i.key_issue : i.rare)) return false;
+    if (activeFilter === 'err' && !i._error) return false;
+    if (!q) return true;
+    const hay = [
+      i.title, i.issue, i.publisher, i.brand, i.year, i.era, i.line,
+      i.condition, i.key_notes, i.rare_notes, i.ebay_title
+    ].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+
 function render() {
-  const list = items[mode];
+  const list = items[mode] || [];
+  const filtered = getFilteredList();
   const empty = document.getElementById('empty-state');
   const stats = document.getElementById('stats');
   const expBar = document.getElementById('export-bar');
+  const filterBar = document.getElementById('filter-bar');
 
-  empty.style.display  = list.length === 0 && processing.filter(p => true).length === 0 ? 'block' : 'none';
-  stats.style.display  = list.length > 0 ? 'flex' : 'none';
+  empty.style.display = (list.length === 0 && processing.length === 0) ? 'block' : 'none';
+  stats.style.display = list.length > 0 ? 'grid' : 'none';
   expBar.style.display = list.length > 0 ? 'flex' : 'none';
+  filterBar.style.display = list.length > 0 ? 'flex' : 'none';
 
-  // Stats
-  if (list.length > 0) {
-    const keyCount = list.filter(i => mode === 'comics' ? i.key_issue : i.rare).length;
-    const lo = list.reduce((s,i) => s + (+i.suggested_price_low||0), 0);
-    const hi = list.reduce((s,i) => s + (+i.suggested_price_high||0), 0);
-    document.getElementById('stat-count').textContent = list.length;
-    document.getElementById('stat-key').textContent   = keyCount;
-    document.getElementById('stat-low').textContent   = '$' + lo.toLocaleString();
-    document.getElementById('stat-high').textContent  = '$' + hi.toLocaleString();
-  }
+  updateStats();
 
-  // Export buttons
-  const hasItems = list.length > 0;
-  ['exp-csv','exp-ebay','exp-shopify'].forEach(id => {
-    document.getElementById(id).disabled = !hasItems;
+  const hasValidItems = list.some(i => !i._error);
+  ['exp-csv', 'exp-ebay', 'exp-shopify'].forEach(id => {
+    document.getElementById(id).disabled = !hasValidItems;
   });
 
-  // Item cards
   const container = document.getElementById('item-list');
   container.innerHTML = '';
-  list.forEach((item, i) => {
-    container.appendChild(buildCard(item, i));
-  });
+
+  if (list.length > 0 && filtered.length === 0) {
+    container.innerHTML = `<div class="empty" style="padding:28px 16px"><div class="empty-hint">No items match your current filter.</div></div>`;
+    return;
+  }
+
+  filtered.forEach(item => container.appendChild(buildCard(item)));
 }
 
 function renderProcessing() {
@@ -524,162 +965,175 @@ function renderProcessing() {
   processing.forEach(p => {
     const div = document.createElement('div');
     div.className = 'processing-card';
-    div.innerHTML = `<div class="spinner"></div><div><div class="processing-label">Analyzing with Claude…</div><div class="processing-file">${p.name}</div></div>`;
+    div.innerHTML = `<div class="spinner"></div><div><div class="processing-label">Analyzing with Gemini…</div><div class="processing-file">${esc(p.name)}</div></div>`;
     container.appendChild(div);
   });
-  // Show/hide empty state
-  const list = items[mode];
+  const list = items[mode] || [];
   document.getElementById('empty-state').style.display = (list.length === 0 && processing.length === 0) ? 'block' : 'none';
 }
 
-// ── Card builder ──────────────────────────────────────────────
-const openCards = new Set();
-
-// Sanitize _id (float) to safe string for DOM ids
-function safeId(id) { return String(id).replace('.', '_'); }
-
-function buildCard(item, index) {
+function buildCard(item) {
   const isComic = item._mode === 'comics';
-  const isKey   = isComic ? item.key_issue : item.rare;
-  const condCol = COND_COLORS[item.condition] || '#888';
-  const sid     = safeId(item._id);
-  const isOpen  = openCards.has(sid);
+  const isKey = isComic ? item.key_issue : item.rare;
+  const condCol = COND_COLORS[item.condition] || '#aaa';
+  const sid = String(item._id);
+  const isOpen = openCards.has(sid);
 
   const card = document.createElement('div');
   card.className = 'item-card' + (item._error ? ' error-card' : isComic && isKey ? ' key-comic' : !isComic && isKey ? ' rare-toy' : '');
   card.id = 'card-' + sid;
 
-  // Badge HTML
   let badges = '';
   if (item._error) badges += `<span class="badge badge-err">ERROR</span>`;
-  else if (isKey)  badges += isComic ? `<span class="badge badge-key">KEY</span>` : `<span class="badge badge-rare">RARE</span>`;
+  else if (isKey) badges += isComic ? `<span class="badge badge-key">KEY</span>` : `<span class="badge badge-rare">RARE</span>`;
   if (!isComic && item.has_box) badges += `<span class="badge badge-box">W/BOX</span>`;
 
-  const thumbHtml = item._imageUrl
-    ? `<img class="card-thumb" src="${item._imageUrl}" alt="">`
+  const cached = sessionImages.get(sid);
+  const imgSrc = item._imageUrl || (cached ? cached.previewUrl : null);
+  const thumbHtml = imgSrc
+    ? `<img class="card-thumb" src="${imgSrc}" alt="">`
     : `<div class="card-thumb-placeholder">${isComic ? '📚' : '🤖'}</div>`;
 
   const subtitle = isComic
-    ? `${item.publisher || ''}${item.year ? ` · ${item.year}` : ''}`
-    : `${item.brand || ''}${item.era ? ` · ${item.era}` : ''}`;
+    ? `${item.publisher || 'Unknown'}${item.year ? ` · ${item.year}` : ''}`
+    : `${item.brand || 'Unknown'}${item.era ? ` · ${item.era}` : ''}`;
 
-  // Always show error message inline so it's readable without expanding
-  const errorRow = item._error
-    ? `<div style="font-size:11px;color:#ff7766;margin-top:5px;word-break:break-word;line-height:1.4">${esc(item.cover_description || item.item_description || 'Unknown error')}</div>`
+  const ask = Number(item.asking_price || item.suggested_price_high || 0);
+  const lo = Number(item.suggested_price_low || 0);
+  const hi = Number(item.suggested_price_high || 0);
+
+  const errorBlock = item._error
+    ? `<div class="error-box">
+         <div class="error-msg">${esc(item.cover_description || item.item_description || 'Scan failed')}</div>
+         <button class="retry-btn" type="button" onclick="event.stopPropagation();retryItem('${escAttr(sid)}')">Retry</button>
+       </div>`
     : '';
 
   card.innerHTML = `
-    <div class="card-header" id="hdr-${sid}">
+    <div class="card-header" data-sid="${escAttr(sid)}">
       ${thumbHtml}
       <div class="card-info">
         <div class="card-title-row">
-          <span class="card-title">${item.title || 'Unknown'}</span>
-          ${isComic ? `<span style="color:var(--muted);font-size:13px">${item.issue || ''}</span>` : ''}
+          <span class="card-title">${esc(item.title || 'Unknown')}</span>
+          ${isComic && item.issue ? `<span class="card-issue">${esc(item.issue)}</span>` : ''}
           ${badges}
         </div>
         <div class="card-meta">
-          <span class="meta-pub">${subtitle}</span>
-          <span class="meta-cond" style="color:${condCol}">${item.condition}</span>
-          ${!item._error ? `<span class="meta-price">$${item.suggested_price_low}–$${item.suggested_price_high}</span>` : ''}
+          <span class="meta-pub">${esc(subtitle)}</span>
+          <span class="meta-cond" style="color:${condCol}">${esc(item.condition || '')}</span>
+          ${!item._error ? `<span class="meta-price">$${ask.toLocaleString()}</span>` : ''}
+          ${!item._error ? `<span class="meta-range">Est. $${lo.toLocaleString()}–$${hi.toLocaleString()}</span>` : ''}
         </div>
-        ${errorRow}
+        ${errorBlock}
       </div>
       ${!item._error ? `<span class="chevron ${isOpen ? 'open' : ''}">&#9660;</span>` : ''}
     </div>
-    ${isOpen ? buildEditor(item, index) : ''}
+    ${isOpen ? buildEditor(item) : ''}
   `;
 
-  // Use addEventListener — inline onclick with float IDs breaks on mobile Safari
-  const hdr = card.querySelector('#hdr-' + sid);
+  const hdr = card.querySelector('.card-header');
   if (hdr && !item._error) {
-    hdr.addEventListener('touchend', function(e) {
-      e.preventDefault();
-      toggleCard(sid);
-    });
-    hdr.addEventListener('click', function() {
-      toggleCard(sid);
-    });
+    hdr.addEventListener('click', () => toggleCard(sid));
   }
 
   return card;
 }
 
-function buildEditor(item, index) {
+function buildEditor(item) {
+  const sid = String(item._id);
   const isComic = item._mode === 'comics';
   const conditions = isComic ? COMIC_CONDITIONS : TOY_CONDITIONS;
+  const askVal = item.asking_price !== undefined ? item.asking_price : (item.suggested_price_high || 0);
 
   if (isComic) {
     return `<div class="card-editor">
       <div class="editor-grid">
-        <div><label class="field-label">Title</label><input class="field-input" value="${esc(item.title)}" oninput="updateField('${item._id}','title',this.value)"></div>
-        <div><label class="field-label">Issue</label><input class="field-input" value="${esc(item.issue)}" oninput="updateField('${item._id}','issue',this.value)"></div>
-        <div><label class="field-label">Publisher</label><input class="field-input" value="${esc(item.publisher)}" oninput="updateField('${item._id}','publisher',this.value)"></div>
-        <div><label class="field-label">Year</label><input class="field-input" value="${esc(item.year)}" oninput="updateField('${item._id}','year',this.value)"></div>
-        <div><label class="field-label">Condition</label><select class="field-select" onchange="updateField('${item._id}','condition',this.value)">${conditions.map(c=>`<option ${c===item.condition?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div><label class="field-label">Title</label><input class="field-input" value="${escAttr(item.title)}" oninput="updateField('${escAttr(sid)}','title',this.value)"></div>
+        <div><label class="field-label">Issue</label><input class="field-input" value="${escAttr(item.issue)}" oninput="updateField('${escAttr(sid)}','issue',this.value)"></div>
+        <div><label class="field-label">Publisher</label><input class="field-input" value="${escAttr(item.publisher)}" oninput="updateField('${escAttr(sid)}','publisher',this.value)"></div>
+        <div><label class="field-label">Year</label><input class="field-input" inputmode="numeric" value="${escAttr(item.year)}" oninput="updateField('${escAttr(sid)}','year',this.value)"></div>
+        <div><label class="field-label">Condition</label><select class="field-select" onchange="updateField('${escAttr(sid)}','condition',this.value)">${conditions.map(c=>`<option ${c===item.condition?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
         <div><label class="field-label">Key Issue</label>
           <div class="toggle-group">
-            <button class="toggle-btn ${item.key_issue?'on-gold':''}" onclick="updateField('${item._id}','key_issue',true);rerender('${item._id}')">⭐ Key</button>
-            <button class="toggle-btn ${!item.key_issue?'off':''}" onclick="updateField('${item._id}','key_issue',false);rerender('${item._id}')">Standard</button>
+            <button type="button" class="toggle-btn ${item.key_issue?'on-gold':''}" onclick="updateField('${escAttr(sid)}','key_issue',true);render()">⭐ Key</button>
+            <button type="button" class="toggle-btn ${!item.key_issue?'off':''}" onclick="updateField('${escAttr(sid)}','key_issue',false);render()">Std</button>
           </div>
         </div>
-        <div class="field-full"><label class="field-label">Key Notes</label><input class="field-input" value="${esc(item.key_notes)}" oninput="updateField('${item._id}','key_notes',this.value)"></div>
-        <div><label class="field-label">Price Low ($)</label><input class="field-input" type="number" value="${item.suggested_price_low}" oninput="updateField('${item._id}','suggested_price_low',+this.value)"></div>
-        <div><label class="field-label">Price High ($)</label><input class="field-input" type="number" value="${item.suggested_price_high}" oninput="updateField('${item._id}','suggested_price_high',+this.value)"></div>
+        <div><label class="field-label">Asking Price ($)</label><input class="field-input" type="number" inputmode="decimal" value="${escAttr(askVal)}" oninput="updateField('${escAttr(sid)}','asking_price',+this.value)"></div>
+        <div><label class="field-label">Est. Range ($)</label>
+          <div style="display:flex;gap:6px">
+            <input class="field-input" type="number" inputmode="decimal" placeholder="Lo" value="${escAttr(item.suggested_price_low)}" oninput="updateField('${escAttr(sid)}','suggested_price_low',+this.value)">
+            <input class="field-input" type="number" inputmode="decimal" placeholder="Hi" value="${escAttr(item.suggested_price_high)}" oninput="updateField('${escAttr(sid)}','suggested_price_high',+this.value)">
+          </div>
+        </div>
+        <div class="field-full"><label class="field-label">Key Notes</label><input class="field-input" value="${escAttr(item.key_notes)}" oninput="updateField('${escAttr(sid)}','key_notes',this.value)"></div>
         <div class="field-full">
-          <label class="field-label">eBay Title</label>
-          <input class="field-input" id="ebay-input-${item._id}" value="${esc(item.ebay_title)}" oninput="updateField('${item._id}','ebay_title',this.value);updateCharCount('${item._id}')">
-          <div class="char-count ${(item.ebay_title||'').length>80?'over':''}" id="cc-${item._id}">${(item.ebay_title||'').length}/80</div>
+          <label class="field-label">Listing Title (Shopify & eBay)</label>
+          <input class="field-input" id="ebay-input-${escAttr(sid)}" value="${escAttr(item.ebay_title)}" oninput="updateField('${escAttr(sid)}','ebay_title',this.value);updateCharCount('${escAttr(sid)}')">
+          <div class="char-count ${(item.ebay_title||'').length>80?'over':''}" id="cc-${escAttr(sid)}">${(item.ebay_title||'').length}/80</div>
         </div>
-        <div class="field-full"><label class="field-label">Cover Description</label><textarea class="field-textarea" oninput="updateField('${item._id}','cover_description',this.value)">${esc(item.cover_description)}</textarea></div>
-        <div class="field-full"><label class="field-label">Condition Notes</label><textarea class="field-textarea" oninput="updateField('${item._id}','condition_notes',this.value)">${esc(item.condition_notes)}</textarea></div>
+        <div class="field-full"><label class="field-label">Cover Description</label><textarea class="field-textarea" oninput="updateField('${escAttr(sid)}','cover_description',this.value)">${esc(item.cover_description)}</textarea></div>
+        <div class="field-full"><label class="field-label">Condition Notes</label><textarea class="field-textarea" oninput="updateField('${escAttr(sid)}','condition_notes',this.value)">${esc(item.condition_notes)}</textarea></div>
       </div>
-      <button class="remove-btn" onclick="removeItem('${item._id}')">Remove from inventory</button>
-    </div>`;
-  } else {
-    return `<div class="card-editor">
-      <div class="editor-grid">
-        <div><label class="field-label">Item Name</label><input class="field-input" value="${esc(item.title)}" oninput="updateField('${item._id}','title',this.value)"></div>
-        <div><label class="field-label">Brand</label><input class="field-input" value="${esc(item.brand)}" oninput="updateField('${item._id}','brand',this.value)"></div>
-        <div><label class="field-label">Era / Decade</label><input class="field-input" value="${esc(item.era)}" oninput="updateField('${item._id}','era',this.value)"></div>
-        <div><label class="field-label">Toy Line</label><input class="field-input" value="${esc(item.line)}" oninput="updateField('${item._id}','line',this.value)"></div>
-        <div><label class="field-label">Condition</label><select class="field-select" onchange="updateField('${item._id}','condition',this.value)">${conditions.map(c=>`<option ${c===item.condition?'selected':''}>${c}</option>`).join('')}</select></div>
-        <div><label class="field-label">Rare / HTF</label>
-          <div class="toggle-group">
-            <button class="toggle-btn ${item.rare?'on-orange':''}" onclick="updateField('${item._id}','rare',true);rerender('${item._id}')">🔥 Rare</button>
-            <button class="toggle-btn ${!item.rare?'off':''}" onclick="updateField('${item._id}','rare',false);rerender('${item._id}')">Common</button>
-          </div>
-        </div>
-        <div><label class="field-label">Box Included</label>
-          <div class="toggle-group">
-            <button class="toggle-btn ${item.has_box?'on-green':''}" onclick="updateField('${item._id}','has_box',true);rerender('${item._id}')">📦 Yes</button>
-            <button class="toggle-btn ${!item.has_box?'off':''}" onclick="updateField('${item._id}','has_box',false);rerender('${item._id}')">No Box</button>
-          </div>
-        </div>
-        <div><label class="field-label">Accessories</label>
-          <div class="toggle-group">
-            <button class="toggle-btn ${item.has_accessories?'on-green':''}" onclick="updateField('${item._id}','has_accessories',true);rerender('${item._id}')">✅ Complete</button>
-            <button class="toggle-btn ${!item.has_accessories?'off':''}" onclick="updateField('${item._id}','has_accessories',false);rerender('${item._id}')">Incomplete</button>
-          </div>
-        </div>
-        <div class="field-full"><label class="field-label">Accessories Notes</label><input class="field-input" value="${esc(item.accessories_notes)}" oninput="updateField('${item._id}','accessories_notes',this.value)"></div>
-        <div class="field-full"><label class="field-label">Rarity Notes</label><input class="field-input" value="${esc(item.rare_notes)}" oninput="updateField('${item._id}','rare_notes',this.value)"></div>
-        <div><label class="field-label">Price Low ($)</label><input class="field-input" type="number" value="${item.suggested_price_low}" oninput="updateField('${item._id}','suggested_price_low',+this.value)"></div>
-        <div><label class="field-label">Price High ($)</label><input class="field-input" type="number" value="${item.suggested_price_high}" oninput="updateField('${item._id}','suggested_price_high',+this.value)"></div>
-        <div class="field-full">
-          <label class="field-label">eBay Title</label>
-          <input class="field-input" id="ebay-input-${item._id}" value="${esc(item.ebay_title)}" oninput="updateField('${item._id}','ebay_title',this.value);updateCharCount('${item._id}')">
-          <div class="char-count ${(item.ebay_title||'').length>80?'over':''}" id="cc-${item._id}">${(item.ebay_title||'').length}/80</div>
-        </div>
-        <div class="field-full"><label class="field-label">Description</label><textarea class="field-textarea" oninput="updateField('${item._id}','item_description',this.value)">${esc(item.item_description)}</textarea></div>
-        <div class="field-full"><label class="field-label">Condition Notes</label><textarea class="field-textarea" oninput="updateField('${item._id}','condition_notes',this.value)">${esc(item.condition_notes)}</textarea></div>
+      <div class="editor-footer">
+        <button type="button" class="remove-btn" onclick="removeItem('${escAttr(sid)}')">Remove</button>
+        <button type="button" class="done-btn" onclick="toggleCard('${escAttr(sid)}')">Done</button>
       </div>
-      <button class="remove-btn" onclick="removeItem('${item._id}')">Remove from inventory</button>
     </div>`;
   }
+
+  return `<div class="card-editor">
+    <div class="editor-grid">
+      <div><label class="field-label">Item Name</label><input class="field-input" value="${escAttr(item.title)}" oninput="updateField('${escAttr(sid)}','title',this.value)"></div>
+      <div><label class="field-label">Brand</label><input class="field-input" value="${escAttr(item.brand)}" oninput="updateField('${escAttr(sid)}','brand',this.value)"></div>
+      <div><label class="field-label">Era / Decade</label><input class="field-input" value="${escAttr(item.era)}" oninput="updateField('${escAttr(sid)}','era',this.value)"></div>
+      <div><label class="field-label">Toy Line</label><input class="field-input" value="${escAttr(item.line)}" oninput="updateField('${escAttr(sid)}','line',this.value)"></div>
+      <div><label class="field-label">Condition</label><select class="field-select" onchange="updateField('${escAttr(sid)}','condition',this.value)">${conditions.map(c=>`<option ${c===item.condition?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+      <div><label class="field-label">Rare / HTF</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn ${item.rare?'on-orange':''}" onclick="updateField('${escAttr(sid)}','rare',true);render()">🔥 Rare</button>
+          <button type="button" class="toggle-btn ${!item.rare?'off':''}" onclick="updateField('${escAttr(sid)}','rare',false);render()">Std</button>
+        </div>
+      </div>
+      <div><label class="field-label">Box Included</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn ${item.has_box?'on-green':''}" onclick="updateField('${escAttr(sid)}','has_box',true);render()">📦 Yes</button>
+          <button type="button" class="toggle-btn ${!item.has_box?'off':''}" onclick="updateField('${escAttr(sid)}','has_box',false);render()">No</button>
+        </div>
+      </div>
+      <div><label class="field-label">Accessories</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn ${item.has_accessories?'on-green':''}" onclick="updateField('${escAttr(sid)}','has_accessories',true);render()">✅ Full</button>
+          <button type="button" class="toggle-btn ${!item.has_accessories?'off':''}" onclick="updateField('${escAttr(sid)}','has_accessories',false);render()">Part</button>
+        </div>
+      </div>
+      <div><label class="field-label">Asking Price ($)</label><input class="field-input" type="number" inputmode="decimal" value="${escAttr(askVal)}" oninput="updateField('${escAttr(sid)}','asking_price',+this.value)"></div>
+      <div><label class="field-label">Est. Range ($)</label>
+        <div style="display:flex;gap:6px">
+          <input class="field-input" type="number" inputmode="decimal" placeholder="Lo" value="${escAttr(item.suggested_price_low)}" oninput="updateField('${escAttr(sid)}','suggested_price_low',+this.value)">
+          <input class="field-input" type="number" inputmode="decimal" placeholder="Hi" value="${escAttr(item.suggested_price_high)}" oninput="updateField('${escAttr(sid)}','suggested_price_high',+this.value)">
+        </div>
+      </div>
+      <div class="field-full"><label class="field-label">Accessories Notes</label><input class="field-input" value="${escAttr(item.accessories_notes)}" oninput="updateField('${escAttr(sid)}','accessories_notes',this.value)"></div>
+      <div class="field-full"><label class="field-label">Rarity Notes</label><input class="field-input" value="${escAttr(item.rare_notes)}" oninput="updateField('${escAttr(sid)}','rare_notes',this.value)"></div>
+      <div class="field-full">
+        <label class="field-label">Listing Title (Shopify & eBay)</label>
+        <input class="field-input" id="ebay-input-${escAttr(sid)}" value="${escAttr(item.ebay_title)}" oninput="updateField('${escAttr(sid)}','ebay_title',this.value);updateCharCount('${escAttr(sid)}')">
+        <div class="char-count ${(item.ebay_title||'').length>80?'over':''}" id="cc-${escAttr(sid)}">${(item.ebay_title||'').length}/80</div>
+      </div>
+      <div class="field-full"><label class="field-label">Description</label><textarea class="field-textarea" oninput="updateField('${escAttr(sid)}','item_description',this.value)">${esc(item.item_description)}</textarea></div>
+      <div class="field-full"><label class="field-label">Condition Notes</label><textarea class="field-textarea" oninput="updateField('${escAttr(sid)}','condition_notes',this.value)">${esc(item.condition_notes)}</textarea></div>
+    </div>
+    <div class="editor-footer">
+      <button type="button" class="remove-btn" onclick="removeItem('${escAttr(sid)}')">Remove</button>
+      <button type="button" class="done-btn" onclick="toggleCard('${escAttr(sid)}')">Done</button>
+    </div>
+  </div>`;
 }
 
-// ── Card interactions ─────────────────────────────────────────
+// ── Interactions ──────────────────────────────────────────────
 function toggleCard(sid) {
+  sid = String(sid);
   if (openCards.has(sid)) openCards.delete(sid);
   else openCards.add(sid);
   render();
@@ -687,33 +1141,31 @@ function toggleCard(sid) {
 
 function updateField(id, field, value) {
   for (const m of Object.keys(items)) {
-    const item = items[m].find(i => i._id == id);
-    if (item) { item[field] = value; updateStats(); saveState(); return; }
-  }
-}
-
-function rerender(id) {
-  for (const m of Object.keys(items)) {
-    const idx = items[m].findIndex(i => i._id == id);
-    if (idx !== -1) { render(); return; }
+    const item = items[m].find(i => String(i._id) === String(id));
+    if (item) {
+      item[field] = value;
+      updateStats();
+      saveState();
+      return;
+    }
   }
 }
 
 function updateStats() {
-  const list = items[mode];
+  const list = items[mode] || [];
   if (!list.length) return;
-  const lo = list.reduce((s,i)=>s+(+i.suggested_price_low||0),0);
-  const hi = list.reduce((s,i)=>s+(+i.suggested_price_high||0),0);
-  const keyCount = list.filter(i => mode==='comics' ? i.key_issue : i.rare).length;
+  const keyCount = list.filter(i => !i._error && (mode === 'comics' ? i.key_issue : i.rare)).length;
+  const ask = list.reduce((s, i) => s + (+(i.asking_price !== undefined ? i.asking_price : i.suggested_price_high) || 0), 0);
+  const hi = list.reduce((s, i) => s + (+i.suggested_price_high || 0), 0);
   document.getElementById('stat-count').textContent = list.length;
-  document.getElementById('stat-key').textContent   = keyCount;
-  document.getElementById('stat-low').textContent   = '$'+lo.toLocaleString();
-  document.getElementById('stat-high').textContent  = '$'+hi.toLocaleString();
+  document.getElementById('stat-key').textContent = keyCount;
+  document.getElementById('stat-ask').textContent = '$' + ask.toLocaleString();
+  document.getElementById('stat-high').textContent = '$' + hi.toLocaleString();
 }
 
 function updateCharCount(id) {
   const input = document.getElementById('ebay-input-' + id);
-  const cc    = document.getElementById('cc-' + id);
+  const cc = document.getElementById('cc-' + id);
   if (!input || !cc) return;
   const len = input.value.length;
   cc.textContent = len + '/80';
@@ -721,31 +1173,53 @@ function updateCharCount(id) {
 }
 
 function removeItem(id) {
+  const sid = String(id);
+  if (!confirm('Remove this item from inventory?')) return;
   for (const m of Object.keys(items)) {
-    items[m] = items[m].filter(i => i._id != id);
+    items[m] = items[m].filter(i => String(i._id) !== sid);
   }
-  openCards.delete(id);
+  openCards.delete(sid);
+  sessionImages.delete(sid);
   saveState();
   render();
 }
 
+function clearInventory() {
+  if (!(items[mode] || []).length) {
+    showToast('Tab is already empty');
+    return;
+  }
+  if (!confirm(`Clear all ${mode} from inventory? Make sure you downloaded a backup first.`)) return;
+  items[mode] = [];
+  saveState();
+  closeSettings();
+  render();
+  showToast('Inventory cleared');
+}
+
 function esc(v) {
-  return String(v || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(v) {
+  return esc(v).replace(/'/g,'&#39;');
 }
 
 // ── Exports ───────────────────────────────────────────────────
-function q(v) { return '"' + String(v||'').replace(/"/g,'""') + '"'; }
+function q(v) { return '"' + String(v ?? '').replace(/"/g,'""') + '"'; }
+
+function priceOf(i) {
+  return i.asking_price !== undefined && i.asking_price !== '' ? i.asking_price : (i.suggested_price_high || 0);
+}
 
 function toCSV(list, m) {
   if (m === 'comics') {
-    const h = ['Title','Issue','Publisher','Year','Condition','Key Issue','Key Notes','Price Low','Price High','Cover Description','eBay Title','Condition Notes'];
-    const rows = list.map(i => [i.title,i.issue,i.publisher,i.year||'',i.condition,i.key_issue?'Yes':'No',i.key_notes||'',i.suggested_price_low,i.suggested_price_high,i.cover_description,i.ebay_title,i.condition_notes].map(q).join(','));
-    return [h.join(','), ...rows].join('\n');
-  } else {
-    const h = ['Title','Brand','Era','Line','Condition','Has Box','Has Accessories','Accessories','Rare','Rare Notes','Price Low','Price High','Description','eBay Title','Condition Notes'];
-    const rows = list.map(i => [i.title,i.brand,i.era||'',i.line||'',i.condition,i.has_box?'Yes':'No',i.has_accessories?'Yes':'No',i.accessories_notes||'',i.rare?'Yes':'No',i.rare_notes||'',i.suggested_price_low,i.suggested_price_high,i.item_description,i.ebay_title,i.condition_notes].map(q).join(','));
+    const h = ['Title','Issue','Publisher','Year','Condition','Key Issue','Key Notes','Asking Price','Price Low','Price High','Cover Description','Listing Title','Condition Notes'];
+    const rows = list.map(i => [i.title,i.issue,i.publisher,i.year||'',i.condition,i.key_issue?'Yes':'No',i.key_notes||'',priceOf(i),i.suggested_price_low,i.suggested_price_high,i.cover_description,i.ebay_title,i.condition_notes].map(q).join(','));
     return [h.join(','), ...rows].join('\n');
   }
+  const h = ['Title','Brand','Era','Line','Condition','Has Box','Has Accessories','Accessories','Rare','Rare Notes','Asking Price','Price Low','Price High','Description','Listing Title','Condition Notes'];
+  const rows = list.map(i => [i.title,i.brand,i.era||'',i.line||'',i.condition,i.has_box?'Yes':'No',i.has_accessories?'Yes':'No',i.accessories_notes||'',i.rare?'Yes':'No',i.rare_notes||'',priceOf(i),i.suggested_price_low,i.suggested_price_high,i.item_description,i.ebay_title,i.condition_notes].map(q).join(','));
+  return [h.join(','), ...rows].join('\n');
 }
 
 function toEbay(list, m) {
@@ -757,92 +1231,133 @@ function toEbay(list, m) {
   };
   const rows = list.map(i => {
     const brand = m === 'comics' ? i.publisher : i.brand;
-    const era   = m === 'comics' ? i.year||'' : i.era||'';
-    const desc  = m === 'comics'
+    const era = m === 'comics' ? i.year||'' : i.era||'';
+    const desc = m === 'comics'
       ? `${i.title} ${i.issue}. ${i.cover_description} ${i.key_notes?'Key issue: '+i.key_notes+'.':''} Condition: ${i.condition}. ${i.condition_notes}`
       : `${i.title} by ${i.brand}. ${i.item_description} Box: ${i.has_box?'Yes':'No'}. ${i.rare_notes||''} Condition: ${i.condition}. ${i.condition_notes}`;
-    return [i.ebay_title, cat, condMap[i.condition]||'3000', i.suggested_price_high, '1', desc, brand, era, i.condition].map(q).join(',');
+    return [i.ebay_title, cat, condMap[i.condition]||'3000', priceOf(i), '1', desc, brand, era, i.condition].map(q).join(',');
   });
   return [h.join(','), ...rows].join('\n');
 }
 
 function toShopify(list, m) {
-  const h = ['Handle','Title','Body (HTML)','Vendor','Type','Tags','Published','Option1 Name','Option1 Value','Variant Price','Variant Compare At Price'];
+  const h = [
+    'Handle','Title','Body (HTML)','Vendor','Type','Tags','Published',
+    'Option1 Name','Option1 Value','Variant Inventory Tracker','Variant Inventory Qty',
+    'Variant Price','Variant Compare At Price','Status'
+  ];
   const type = m === 'comics' ? 'Comic Book' : 'Vintage Toy';
+  const status = config.shopifyStatus || 'draft';
+  const published = status === 'active' ? 'TRUE' : 'FALSE';
+
   const rows = list.map(i => {
-    const vendor = m === 'comics' ? i.publisher : i.brand;
-    const isKey  = m === 'comics' ? i.key_issue : i.rare;
+    const vendor = (m === 'comics' ? i.publisher : i.brand) || 'Unbranded';
+    const isKey = m === 'comics' ? i.key_issue : i.rare;
     const keyTag = m === 'comics' ? 'key-issue' : 'rare';
-    const eraTag = m === 'comics' ? (i.year?`year:${i.year}`:null) : (i.era?`era:${i.era}`:null);
-    const tags   = [`vendor:${vendor}`,`condition:${i.condition}`,isKey?keyTag:null,eraTag].filter(Boolean).join(', ');
-    const handle = (m==='comics'?`${i.title}-${i.issue}`:i.title).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-    const desc   = m === 'comics'
-      ? `<p>${i.cover_description}</p>${i.key_notes?`<p><strong>Key Issue:</strong> ${i.key_notes}</p>`:''}<p><strong>Condition:</strong> ${i.condition} — ${i.condition_notes}</p>`
-      : `<p>${i.item_description}</p>${i.rare_notes?`<p><strong>Rarity:</strong> ${i.rare_notes}</p>`:''}<p><strong>Box:</strong> ${i.has_box?'Included':'Not included'}</p><p><strong>Condition:</strong> ${i.condition} — ${i.condition_notes}</p>`;
-    return [handle,i.ebay_title,desc,vendor,type,tags,'true','Condition',i.condition,i.suggested_price_high,i.suggested_price_low].map(q).join(',');
+    const eraTag = m === 'comics' ? (i.year ? `year:${i.year}` : null) : (i.era ? `era:${i.era}` : null);
+    const tags = [`vendor:${vendor}`, `condition:${i.condition}`, isKey ? keyTag : null, eraTag].filter(Boolean).join(', ');
+    const baseHandle = (m === 'comics' ? `${i.title}-${i.issue}` : i.title)
+      .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'collectible';
+    const handle = `${baseHandle}-${String(i._id).slice(-4)}`;
+    const desc = m === 'comics'
+      ? `<p>${esc(i.cover_description)}</p>${i.key_notes?`<p><strong>Key Issue:</strong> ${esc(i.key_notes)}</p>`:''}<p><strong>Condition:</strong> ${esc(i.condition)} — ${esc(i.condition_notes)}</p>`
+      : `<p>${esc(i.item_description)}</p>${i.rare_notes?`<p><strong>Rarity:</strong> ${esc(i.rare_notes)}</p>`:''}<p><strong>Box:</strong> ${i.has_box?'Included':'Not included'}</p><p><strong>Condition:</strong> ${esc(i.condition)} — ${esc(i.condition_notes)}</p>`;
+    // Leave Compare At Price blank (only use Compare At Price when showing a higher original/sale price)
+    return [handle, i.ebay_title || i.title, desc, vendor, type, tags, published, 'Condition', i.condition, 'shopify', '1', priceOf(i), '', status].map(q).join(',');
   });
   return [h.join(','), ...rows].join('\n');
 }
 
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function doExport(type) {
-  const list = items[mode];
-  if (!list.length) return;
+  const list = (items[mode] || []).filter(i => !i._error);
+  if (!list.length) {
+    showToast('No valid items to export');
+    return;
+  }
   const ts = new Date().toISOString().slice(0,10);
   const prefix = mode === 'comics' ? 'comics' : 'toys';
   let content, filename;
-  if (type === 'csv')     { content = toCSV(list,mode);     filename = `${prefix}-inventory-${ts}.csv`; }
-  if (type === 'ebay')    { content = toEbay(list,mode);    filename = `${prefix}-ebay-${ts}.csv`; }
-  if (type === 'shopify') { content = toShopify(list,mode); filename = `${prefix}-shopify-${ts}.csv`; }
+  if (type === 'csv') { content = toCSV(list, mode); filename = `${prefix}-inventory-${ts}.csv`; }
+  if (type === 'ebay') { content = toEbay(list, mode); filename = `${prefix}-ebay-${ts}.csv`; }
+  if (type === 'shopify') { content = toShopify(list, mode); filename = `${prefix}-shopify-${ts}.csv`; }
 
-  const blob = new URL(window.location.href).protocol === 'file:'
-    ? new Blob([content], { type: 'text/csv' })
-    : new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
-
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename; a.click();
-  URL.revokeObjectURL(url);
+  downloadFile('\uFEFF' + content, filename, 'text/csv;charset=utf-8;');
 
   const btn = document.getElementById('exp-' + type);
-  const prev = btn.innerHTML;
-  btn.classList.add('done');
-  btn.innerHTML = `<span class="exp-icon">✓</span>Done!`;
-  setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = prev; }, 2000);
-  showToast(`Downloaded ${filename}`);
+  if (btn) {
+    const prev = btn.innerHTML;
+    btn.classList.add('done');
+    btn.innerHTML = `<span class="exp-icon">✓</span>Done`;
+    setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = prev; }, 1800);
+  }
+  showToast(`Exported ${list.length} item${list.length===1?'':'s'}`);
+}
+
+function exportBackupJSON() {
+  const ts = new Date().toISOString().slice(0,10);
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    items: {
+      comics: (items.comics || []).map(i => ({ ...i, _imageUrl: null })),
+      toys: (items.toys || []).map(i => ({ ...i, _imageUrl: null })),
+    },
+  };
+  downloadFile(JSON.stringify(payload, null, 2), `longbox-backup-${ts}.json`, 'application/json');
+  showToast('JSON backup downloaded');
+}
+
+function importBackupJSON(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      const next = parsed.items || parsed;
+      if (!Array.isArray(next.comics) && !Array.isArray(next.toys)) {
+        throw new Error('Unrecognized backup format');
+      }
+      items = {
+        comics: Array.isArray(next.comics) ? next.comics : [],
+        toys: Array.isArray(next.toys) ? next.toys : [],
+      };
+      saveState();
+      render();
+      closeSettings();
+      showToast(`Restored ${items.comics.length} comics & ${items.toys.length} toys`);
+    } catch (err) {
+      showToast('Backup restore failed: ' + err.message);
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
 }
 
 function showToast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
   const t = document.createElement('div');
-  t.className = 'toast'; t.textContent = msg;
+  t.className = 'toast';
+  t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2600);
+  setTimeout(() => t.remove(), 2700);
 }
 
 // ── Init ──────────────────────────────────────────────────────
 loadState();
-// Apply saved mode to UI
-if (mode === 'toys') {
-  document.documentElement.style.setProperty('--accent', 'var(--toys-accent)');
-  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.classList.contains('toys')));
-  document.getElementById('logo').innerHTML = 'TOY <span>CHEST</span> AI';
-  document.getElementById('sub').textContent = 'Retro Toy Inventory System';
-  document.getElementById('drop-title').textContent = 'Drop toy photos here';
-  document.getElementById('empty-icon').textContent  = '🧸';
-  document.getElementById('empty-title').textContent = 'NO TOYS YET';
-  document.getElementById('empty-hint').textContent  = 'Drop toy photos above to get started';
-  document.getElementById('stat-count-label').textContent = 'Items';
-  document.getElementById('stat-key-label').textContent   = 'Rare / HTF';
-}
-render();
-
-// ── Clear inventory ───────────────────────────────────────────
-function clearInventory() {
-  if (!confirm('Clear all ' + mode + ' from inventory? This cannot be undone.')) return;
-  items[mode] = [];
-  saveState();
-  render();
-  showToast('Inventory cleared');
-}
+updateKeyUI();
+setMode(mode);
 </script>
 </body>
 </html>
