@@ -288,6 +288,17 @@
     background: color-mix(in srgb, var(--accent) 16%, transparent);
     color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
   }
+  .dismiss-btn {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid #4a1e1e;
+    background: transparent; color: #ff8877; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .pill.clear-errors {
+    margin-left: auto;
+    border-color: #552222;
+    background: rgba(255, 61, 0, 0.12);
+    color: #ff8877;
+  }
+  .pill.clear-errors:active { transform: scale(0.96); }
 
   /* ── Card editor (16px inputs prevent iOS auto-zoom) ── */
   .card-editor { padding: 0 12px 14px; border-top: 1px solid var(--border); }
@@ -500,6 +511,7 @@
       <button class="pill active" id="pill-all" onclick="setFilter('all')">All</button>
       <button class="pill" id="pill-key" onclick="setFilter('key')">Key / Rare</button>
       <button class="pill" id="pill-err" onclick="setFilter('err')">Errors</button>
+      <button class="pill clear-errors" id="btn-clear-errors" style="display:none" onclick="clearErrors()">Clear Errors</button>
     </div>
   </div>
 
@@ -948,6 +960,12 @@ function render() {
 
   updateStats();
 
+  const errCount = list.filter(i => i._error).length;
+  const clearErrBtn = document.getElementById('btn-clear-errors');
+  if (clearErrBtn) {
+    clearErrBtn.style.display = errCount > 0 ? 'inline-block' : 'none';
+    clearErrBtn.textContent = `Clear Errors (${errCount})`;
+  }
   const hasValidItems = list.some(i => !i._error);
   ['exp-csv', 'exp-ebay', 'exp-shopify'].forEach(id => {
     document.getElementById(id).disabled = !hasValidItems;
@@ -1011,6 +1029,7 @@ function buildCard(item) {
     ? `<div class="error-box">
          <div class="error-msg">${esc(item.cover_description || item.item_description || 'Scan failed')}</div>
          <button class="retry-btn" type="button" onclick="event.stopPropagation();retryItem('${escAttr(sid)}')">Retry</button>
+         <button class="dismiss-btn" type="button" onclick="event.stopPropagation();removeItem('${escAttr(sid)}')">Remove</button>
        </div>`
     : '';
 
@@ -1187,6 +1206,20 @@ function removeItem(id) {
   sessionImages.delete(sid);
   saveState();
   render();
+}
+
+function clearErrors() {
+  const errCount = (items[mode] || []).filter(i => i._error).length;
+  if (!errCount) return;
+  if (!confirm(`Remove ${errCount} failed scan${errCount === 1 ? '' : 's'} from ${mode}?`)) return;
+  const removedIds = (items[mode] || []).filter(i => i._error).map(i => String(i._id));
+  removedIds.forEach(id => { openCards.delete(id); sessionImages.delete(id); });
+  items[mode] = (items[mode] || []).filter(i => !i._error);
+  if (activeFilter === 'err') activeFilter = 'all';
+  updateFilterPills();
+  saveState();
+  render();
+  showToast(`Cleared ${errCount} error${errCount === 1 ? '' : 's'}`);
 }
 
 function clearInventory() {
